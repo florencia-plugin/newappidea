@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plug In AI Team — Lumière Candles</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #f9fafb; color: #111827; font-size: 14px; line-height: 1.5; }
+a { text-decoration: none; color: inherit; }
+
+/* ─── Layout ─── */
+.app-shell { display: flex; flex-direction: column; height: 100vh; }
+.top-nav {
+  background: #111827; color: #fff; height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; flex-shrink: 0; z-index: 100;
+}
+.nav-logo { font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.3px; }
+.nav-logo span { color: #6ee7b7; }
+.nav-center { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9ca3af; }
+.nav-center strong { color: #fff; font-weight: 500; }
+.nav-badge { background: #1f2937; border: 1px solid #374151; border-radius: 20px; padding: 2px 10px; font-size: 11px; color: #6ee7b7; font-weight: 600; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.avatar-circle { width: 30px; height: 30px; border-radius: 50%; background: #6ee7b7; color: #064e3b; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+
+.body-row { display: flex; flex: 1; overflow: hidden; }
+
+/* ─── Sidebar ─── */
+.sidebar {
+  width: 228px; flex-shrink: 0; background: #fff;
+  border-right: 1px solid #e5e7eb;
+  display: flex; flex-direction: column;
+  overflow-y: auto; padding: 16px 0;
+}
+.sidebar-section-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.6px; color: #9ca3af;
+  padding: 12px 16px 6px;
+}
+.sidebar-link {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 16px; font-size: 13px; font-weight: 500; color: #374151;
+  border-radius: 0; cursor: pointer; transition: background 0.15s;
+}
+.sidebar-link:hover { background: #f9fafb; }
+.sidebar-link.active { background: #f0fdf4; color: #065f46; font-weight: 600; }
+.sidebar-link svg { flex-shrink: 0; color: #9ca3af; }
+.sidebar-link.active svg { color: #6ee7b7; }
+
+.agent-sidebar-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; cursor: pointer; transition: background 0.15s;
+  border-radius: 0;
+}
+.agent-sidebar-link:hover { background: #f9fafb; }
+.agent-sidebar-link .agent-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.dot-blue { background: #3b82f6; }
+.dot-green { background: #6ee7b7; }
+.dot-grey { background: #d1d5db; }
+.agent-sidebar-link .agent-meta { flex: 1; }
+.agent-sidebar-link .agent-name { font-size: 13px; font-weight: 600; color: #111827; }
+.agent-sidebar-link .agent-role-small { font-size: 11px; color: #9ca3af; }
+.agent-sidebar-link .agent-status-text { font-size: 10px; color: #6b7280; }
+
+/* ─── Main Content ─── */
+.main-content { flex: 1; overflow-y: auto; }
+
+/* ─── Pages ─── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── Buttons ─── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+.btn-green { background: #6ee7b7; color: #064e3b; }
+.btn-green:hover { background: #34d399; }
+.btn-secondary { background: #fff; color: #374151; border: 1px solid #e5e7eb; }
+.btn-secondary:hover { background: #f9fafb; }
+.btn-scan { background: #fff; color: #374151; border: 1.5px solid #e5e7eb; }
+.btn-scan:hover { background: #f0fdf4; border-color: #6ee7b7; color: #065f46; }
+.btn-approve { background: #d1fae5; color: #065f46; border: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.btn-approve:hover { background: #a7f3d0; }
+.btn-dismiss { background: #f3f4f6; color: #6b7280; border: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; }
+.btn-dismiss:hover { background: #e5e7eb; }
+.btn-publish { background: #6ee7b7; color: #064e3b; border: none; padding: 6px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* ─── Intro Banner ─── */
+.intro-banner {
+  background: #111827; color: #fff;
+  padding: 28px 32px 24px; margin: 0;
+}
+.intro-banner h1 { font-family: 'Inter Tight', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.intro-banner p { color: #9ca3af; font-size: 14px; margin-bottom: 20px; }
+.banner-stats { display: flex; gap: 28px; }
+.banner-stat { }
+.banner-stat .stat-number { font-family: 'Inter Tight', sans-serif; font-size: 28px; font-weight: 700; color: #6ee7b7; }
+.banner-stat .stat-label { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+/* ─── Section ─── */
+.section { padding: 24px 32px; border-bottom: 1px solid #f3f4f6; }
+.section:last-child { border-bottom: none; }
+.section-title { font-family: 'Inter Tight', sans-serif; font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 3px; }
+.section-sub { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
+
+/* ─── Pending Items ─── */
+.pending-list { display: flex; flex-direction: column; gap: 10px; }
+.pending-item {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px;
+}
+.pending-avatar {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.pending-meta { flex: 1; }
+.pending-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #9ca3af; margin-bottom: 2px; }
+.pending-title { font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 2px; }
+.pending-desc { font-size: 12px; color: #6b7280; }
+.pending-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+/* ─── Agent Cards Grid ─── */
+.agent-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.agent-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 16px; cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.agent-card:hover { border-color: #6ee7b7; box-shadow: 0 2px 8px rgba(110,231,183,0.2); transform: translateY(-1px); }
+.agent-card .card-avatar {
+  width: 48px; height: 48px; border-radius: 12px;
+  margin: 0 auto 10px; font-size: 22px;
+  display: flex; align-items: center; justify-content: center;
+}
+.agent-card .card-name { font-family: 'Inter Tight', sans-serif; font-size: 15px; font-weight: 700; }
+.agent-card .card-role { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.agent-card .card-status { font-size: 11px; font-weight: 600; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.agent-card .card-last { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+
+/* ─── Agent Page Header ─── */
+.agent-header {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 24px 32px; border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+}
+.agent-header-avatar {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+}
+.agent-header-meta { flex: 1; }
+.agent-header-meta h2 { font-family: 'Inter Tight', sans-serif; font-size: 20px; font-weight: 700; }
+.agent-header-meta .agent-role-tag { font-size: 12px; color: #6b7280; font-weight: 500; margin-top: 1px; }
+.agent-header-meta .agent-tagline { font-size: 13px; color: #374151; margin-top: 6px; }
+.agent-header-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: flex-start; }
+
+/* ─── Scan Bar ─── */
+.scan-bar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 32px; background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb; flex-wrap: wrap;
+}
+.scan-status { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.scan-dot { width: 8px; height: 8px; border-radius: 50%; }
+.scan-dot.green { background: #6ee7b7; }
+.scan-dot.blue { animation: pulse 1.5s infinite; background: #3b82f6; }
+.scan-dot.grey { background: #d1d5db; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.scan-meta { font-size: 12px; color: #6b7280; display: flex; gap: 14px; }
+.scan-meta span { display: flex; align-items: center; gap: 4px; }
+.scan-findings { margin-left: auto; font-size: 12px; font-weight: 600; color: #065f46; background: #d1fae5; padding: 3px 10px; border-radius: 20px; }
+
+/* ─── Setup Steps ─── */
+.setup-steps { display: flex; flex-direction: column; gap: 8px; }
+.setup-step {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 9px;
+  border: 1px solid #e5e7eb; background: #fff;
+}
+.setup-step.done { background: #f0fdf4; border-color: #a7f3d0; }
+.setup-step.pending-step { background: #fffbeb; border-color: #fde68a; }
+.step-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.step-icon.done { background: #d1fae5; color: #065f46; }
+.step-icon.pending-icon { background: #fef3c7; color: #92400e; }
+.step-meta { flex: 1; }
+.step-title { font-size: 13px; font-weight: 600; }
+.step-desc { font-size: 11px; color: #6b7280; margin-top: 1px; }
+.step-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.badge-done { background: #d1fae5; color: #065f46; }
+.badge-pending { background: #fef3c7; color: #92400e; }
+
+/* ─── Capabilities Grid ─── */
+.cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cap-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 14px; display: flex; gap: 10px; align-items: flex-start;
+}
+.cap-icon { font-size: 20px; flex-shrink: 0; }
+.cap-meta h4 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.cap-meta p { font-size: 12px; color: #6b7280; }
+
+/* ─── Findings ─── */
+.findings-list { display: flex; flex-direction: column; gap: 10px; }
+.finding-item {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px;
+}
+.finding-icon { font-size: 18px; flex-shrink: 0; }
+.finding-meta { flex: 1; }
+.finding-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.finding-desc { font-size: 12px; color: #6b7280; }
+.finding-impact { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-left: auto; align-self: flex-start; flex-shrink: 0; }
+.impact-high { background: #fee2e2; color: #991b1b; }
+.impact-med { background: #fef3c7; color: #92400e; }
+.impact-low { background: #f3f4f6; color: #6b7280; }
+
+/* ─── Sub-score boxes ─── */
+.subscore-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.subscore-box {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 16px; text-align: center;
+}
+.subscore-number { font-family: 'Inter Tight', sans-serif; font-size: 28px; font-weight: 700; }
+.subscore-label { font-size: 11px; color: #6b7280; margin-top: 3px; }
+.subscore-sub { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+
+/* ─── Score Category (GEO) ─── */
+.score-category {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #f3f4f6;
+}
+.score-category:last-child { border-bottom: none; }
+.score-cat-label { width: 150px; flex-shrink: 0; }
+.score-cat-name { font-size: 13px; font-weight: 600; }
+.score-cat-gap { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.score-weight { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; background: #f3f4f6; color: #6b7280; flex-shrink: 0; width: 42px; text-align: center; }
+.score-bar-wrap { flex: 1; display: flex; align-items: center; gap: 8px; }
+.score-bar-col { flex: 1; }
+.score-bar-label { font-size: 10px; color: #9ca3af; margin-bottom: 3px; }
+.score-bar-track { height: 8px; background: #f3f4f6; border-radius: 99px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 99px; }
+.fill-you { background: #6ee7b7; }
+.fill-comp { background: #f87171; }
+.score-num { font-size: 12px; font-weight: 700; margin-top: 2px; }
+
+/* ─── Composite Score Bar ─── */
+.composite-bar-wrap { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; }
+.composite-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.composite-row:last-child { margin-bottom: 0; }
+.composite-name { width: 120px; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.composite-track { flex: 1; height: 10px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+.composite-fill { height: 100%; border-radius: 99px; }
+.composite-score { width: 36px; font-size: 12px; font-weight: 700; text-align: right; }
+
+/* ─── Platform Grid ─── */
+.platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.platform-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+}
+.platform-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.platform-name { font-size: 14px; font-weight: 700; }
+.platform-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.status-high { background: #d1fae5; color: #065f46; }
+.status-med { background: #fef3c7; color: #92400e; }
+.status-low { background: #fee2e2; color: #991b1b; }
+.platform-values { font-size: 12px; color: #6b7280; margin-bottom: 8px; line-height: 1.6; }
+.platform-status-text { font-size: 12px; color: #374151; margin-bottom: 8px; line-height: 1.6; }
+.platform-fix { font-size: 12px; background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 7px; padding: 8px 10px; color: #065f46; }
+.platform-fix strong { display: block; margin-bottom: 2px; }
+
+/* ─── Robots rows ─── */
+.robots-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+.robots-table th { background: #f9fafb; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #6b7280; padding: 10px 14px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+.robots-table td { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+.robots-table tr:last-child td { border-bottom: none; }
+.robots-table .bot-name { font-weight: 600; }
+.robots-table .bot-type { font-size: 11px; color: #9ca3af; margin-top: 1px; }
+.badge-blocked { background: #d1fae5; color: #065f46; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.badge-allowed { background: #dbeafe; color: #1e40af; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.badge-missing { background: #fee2e2; color: #991b1b; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.badge-needs { background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+
+/* ─── Code Block ─── */
+.code-block {
+  background: #1e293b; color: #e2e8f0; font-family: 'Courier New', monospace;
+  font-size: 12px; line-height: 1.7; border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; margin-top: 10px;
+}
+.code-block .code-comment { color: #6ee7b7; }
+.code-block .code-key { color: #93c5fd; }
+.code-block .code-val { color: #fde68a; }
+
+/* ─── Princeton Fix ─── */
+.princeton-fix {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+}
+.princeton-fix-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.fix-number { width: 26px; height: 26px; border-radius: 50%; background: #6ee7b7; color: #064e3b; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fix-title { font-size: 13px; font-weight: 700; }
+.fix-lift { font-size: 11px; font-weight: 600; background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 20px; margin-left: auto; }
+.fix-page { font-size: 11px; color: #6b7280; margin-bottom: 10px; }
+.fix-before { background: #fff5f5; border: 1px solid #fecaca; border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; }
+.fix-before-label { font-size: 10px; font-weight: 700; color: #ef4444; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.fix-after { background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 7px; padding: 10px 12px; margin-bottom: 8px; }
+.fix-after-label { font-size: 10px; font-weight: 700; color: #065f46; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.fix-text { font-size: 12px; line-height: 1.6; color: #374151; }
+.fix-why { font-size: 11px; color: #6b7280; font-style: italic; }
+
+/* ─── Competitor Intel Card ─── */
+.competitor-intel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.competitor-intel-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+}
+.comp-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.comp-name { font-size: 14px; font-weight: 700; }
+.comp-domain { font-size: 11px; color: #9ca3af; }
+.comp-traffic { font-size: 11px; font-weight: 600; background: #f3f4f6; padding: 2px 8px; border-radius: 20px; color: #374151; }
+.comp-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #9ca3af; margin-bottom: 5px; margin-top: 10px; }
+.comp-page { font-size: 12px; color: #374151; padding: 3px 0; border-bottom: 1px dashed #f3f4f6; }
+.comp-page:last-child { border-bottom: none; }
+.comp-weakness { background: #fffbeb; border: 1px solid #fde68a; border-radius: 7px; padding: 9px 11px; margin-top: 10px; }
+.comp-weakness-label { font-size: 10px; font-weight: 700; color: #92400e; text-transform: uppercase; margin-bottom: 3px; }
+.comp-weakness-text { font-size: 12px; color: #78350f; line-height: 1.5; }
+
+/* ─── Leverage Card ─── */
+.leverage-grid { display: flex; flex-direction: column; gap: 12px; }
+.leverage-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+}
+.leverage-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.leverage-num { width: 26px; height: 26px; border-radius: 50%; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.leverage-title { font-size: 14px; font-weight: 700; color: #111827; }
+.leverage-body { font-size: 12px; color: #374151; line-height: 1.7; margin-bottom: 10px; }
+.leverage-action { background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 7px; padding: 9px 12px; font-size: 12px; color: #065f46; }
+.leverage-action strong { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; color: #34d399; }
+
+/* ─── Prediction Card ─── */
+.prediction-grid { display: flex; flex-direction: column; gap: 10px; }
+.prediction-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.pred-conf { flex-shrink: 0; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+.pred-high { background: #fee2e2; color: #991b1b; }
+.pred-med { background: #fef3c7; color: #92400e; }
+.pred-body { flex: 1; }
+.pred-who { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.pred-signal { font-size: 12px; color: #6b7280; margin-bottom: 6px; line-height: 1.5; }
+.pred-window { font-size: 11px; font-weight: 600; color: #991b1b; background: #fee2e2; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+
+/* ─── CWV Grid ─── */
+.cwv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.cwv-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; text-align: center; }
+.cwv-metric { font-family: 'Inter Tight', sans-serif; font-size: 22px; font-weight: 700; color: #065f46; }
+.cwv-name { font-size: 11px; font-weight: 600; color: #374151; margin-top: 3px; }
+.cwv-threshold { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+.cwv-status { font-size: 10px; font-weight: 600; color: #065f46; margin-top: 4px; }
+
+/* ─── Tech Row ─── */
+.tech-list { display: flex; flex-direction: column; gap: 0; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+.tech-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 11px 14px; border-bottom: 1px solid #f3f4f6; background: #fff;
+}
+.tech-row:last-child { border-bottom: none; }
+.tech-row.warn-row { background: #fffbeb; }
+.tech-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.tech-meta { flex: 1; }
+.tech-name { font-size: 13px; font-weight: 600; }
+.tech-desc { font-size: 12px; color: #6b7280; margin-top: 1px; }
+.tech-badge { flex-shrink: 0; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.tech-ok { background: #d1fae5; color: #065f46; }
+.tech-warn { background: #fef3c7; color: #92400e; }
+
+/* ─── Vague Claim ─── */
+.vague-claim {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 10px;
+}
+.vague-claim:last-child { margin-bottom: 0; }
+.vc-before { background: #fff5f5; border: 1px solid #fecaca; border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; }
+.vc-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.vc-label.red { color: #ef4444; }
+.vc-label.green { color: #065f46; }
+.vc-after { background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 7px; padding: 10px 12px; }
+.vc-text { font-size: 12px; color: #374151; line-height: 1.6; }
+.vc-page { font-size: 11px; color: #9ca3af; margin-bottom: 8px; }
+.vc-arrow { text-align: center; color: #9ca3af; font-size: 16px; margin: 4px 0; }
+
+/* ─── EEAT Split ─── */
+.eeat-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.eeat-half { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 9px; padding: 12px; }
+.eeat-half-title { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.eeat-score-big { font-family: 'Inter Tight', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.eeat-check { font-size: 12px; padding: 2px 0; color: #374151; }
+.eeat-check .ck { margin-right: 5px; }
+.eeat-overall { background: #fff; border: 1px solid #e5e7eb; border-radius: 9px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.eeat-overall-num { font-family: 'Inter Tight', sans-serif; font-size: 26px; font-weight: 700; }
+.eeat-overall-label { font-size: 12px; color: #6b7280; }
+.eeat-overall-note { font-size: 12px; color: #065f46; font-weight: 600; }
+
+/* ─── Citation Platform Row ─── */
+.citation-platform-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.citation-platform-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; text-align: center; }
+.citation-platform-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.citation-likelihood { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+.cite-high { background: #d1fae5; color: #065f46; }
+.cite-med { background: #fef3c7; color: #92400e; }
+.cite-low { background: #fee2e2; color: #991b1b; }
+
+/* ─── Framework Badge ─── */
+.framework-badge { display: inline-flex; align-items: center; gap: 5px; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+
+/* ─── Blog Post Card ─── */
+.blog-post-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; margin-bottom: 14px;
+}
+.blog-post-header { padding: 16px 18px; border-bottom: 1px solid #f3f4f6; }
+.blog-post-title { font-family: 'Inter Tight', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.blog-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.blog-badge { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+.badge-grey { background: #f3f4f6; color: #374151; }
+.blog-post-body { padding: 16px 18px; }
+
+/* ─── Auth Checklist ─── */
+.auth-checklist { display: flex; flex-direction: column; gap: 7px; }
+.auth-check-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid #f3f4f6; background: #fff; font-size: 13px; }
+.auth-check-item.missing { background: #fff5f5; border-color: #fecaca; }
+.auth-check-item.present { background: #f0fdf4; border-color: #a7f3d0; }
+.auth-check-icon { font-size: 14px; flex-shrink: 0; }
+
+/* ─── Scan History ─── */
+.scan-history { display: flex; flex-direction: column; gap: 8px; }
+.scan-hist-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+}
+.scan-hist-date { font-size: 12px; font-weight: 600; width: 110px; flex-shrink: 0; }
+.scan-hist-findings { font-size: 12px; color: #374151; flex: 1; }
+.scan-hist-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+
+/* ─── Issues Table ─── */
+.issues-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+.issues-table th { background: #f9fafb; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: #6b7280; padding: 9px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+.issues-table td { padding: 10px 12px; font-size: 12px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+.issues-table tr:last-child td { border-bottom: none; }
+
+/* ─── Inline notice ─── */
+.inline-note { background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #065f46; margin-top: 10px; }
+.inline-warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #92400e; margin-top: 10px; }
+
+/* ─── CTA Row ─── */
+.cta-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ─── Named entities ─── */
+.entity-tag { display: inline-flex; align-items: center; gap: 4px; background: #dbeafe; color: #1e40af; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px; margin: 2px; }
+
+/* ─── Activity / History badge colors ─── */
+.bg-keyword { background: #dbeafe; }
+.bg-aeo { background: #ede9fe; }
+.bg-seo { background: #d1fae5; }
+.bg-content { background: #fef3c7; }
+.bg-dev { background: #f3f4f6; }
+
+/* ─── SAM developer ─── */
+.sam-task { background: #fff; border: 1px solid #e5e7eb; border-radius: 9px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.sam-task-icon { font-size: 18px; flex-shrink: 0; }
+.sam-task-meta { flex: 1; }
+.sam-task-title { font-size: 13px; font-weight: 600; }
+.sam-task-desc { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.sam-task-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.sam-done { background: #d1fae5; color: #065f46; }
+.sam-queue { background: #fef3c7; color: #92400e; }
+.sam-ready { background: #dbeafe; color: #1e40af; }
+
+/* ─── Colors ─── */
+.color-keyword { background: #dbeafe; }
+.color-aeo { background: #ede9fe; }
+.color-seo { background: #d1fae5; }
+.color-content { background: #fef3c7; }
+.color-dev { background: #f3f4f6; }
+
+/* ─── New Feature Pages CSS ─── */
+.agent-page-header { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:28px 32px; margin-bottom:24px; display:flex; align-items:flex-start; gap:20px; }
+.agent-avatar-lg { width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; }
+.agent-header-info { flex:1; min-width:0; }
+.agent-header-name { font-family:'Inter Tight',sans-serif; font-size:22px; font-weight:800; color:#111827; margin-bottom:2px; }
+.agent-header-role { font-size:12px; font-weight:600; color:#6b7280; letter-spacing:0.04em; margin-bottom:10px; }
+.agent-header-tagline { font-size:13.5px; color:#374151; line-height:1.65; max-width:600px; }
+.agent-header-actions { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+.stats-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+.stat-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px 18px; }
+.stat-value { font-family:'Inter Tight',sans-serif; font-size:22px; font-weight:800; color:#111827; margin-bottom:3px; }
+.stat-label { font-size:11.5px; color:#6b7280; line-height:1.4; }
+.stat-value.green { color:#059669; } .stat-value.red { color:#dc2626; } .stat-value.blue { color:#2563eb; }
+.section-header { margin-bottom:16px; }
+.section-header h2 { font-family:'Inter Tight',sans-serif; font-size:17px; font-weight:700; color:#111827; margin-bottom:4px; }
+.section-header p { font-size:13px; color:#6b7280; line-height:1.5; }
+.section-wrap { margin-bottom:32px; }
+.dark-banner { background:#111827; border-radius:14px; padding:32px 36px; margin-bottom:28px; color:#fff; }
+.dark-banner-eyebrow { font-size:11px; font-weight:700; color:#6ee7b7; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:10px; }
+.dark-banner h1 { font-family:'Inter Tight',sans-serif; font-size:26px; font-weight:800; color:#fff; margin-bottom:8px; line-height:1.2; }
+.dark-banner p { font-size:14px; color:#9ca3af; max-width:560px; line-height:1.6; }
+.feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-bottom:32px; }
+.feature-card { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:24px; display:flex; flex-direction:column; gap:14px; }
+.feature-card-top { display:flex; align-items:center; gap:12px; }
+.feature-card-avatar { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.feature-card-name { font-family:'Inter Tight',sans-serif; font-size:15px; font-weight:800; color:#111827; }
+.feature-card-role { font-size:11px; color:#6b7280; font-weight:500; margin-top:1px; }
+.feature-coming-badge { display:inline-flex; align-items:center; font-size:10px; font-weight:700; color:#7c3aed; background:#ede9fe; padding:3px 9px; border-radius:20px; }
+.feature-hook { font-size:13.5px; font-weight:600; color:#111827; line-height:1.5; font-style:italic; border-left:3px solid #6ee7b7; padding-left:12px; }
+.feature-desc { font-size:12.5px; color:#374151; line-height:1.65; }
+.feature-caps-label { font-size:10px; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:6px; }
+.feature-caps-list { display:flex; flex-direction:column; gap:4px; }
+.feature-cap-item { font-size:12px; color:#374151; display:flex; align-items:center; gap:6px; }
+.feature-cap-item::before { content:''; display:inline-block; width:5px; height:5px; border-radius:50%; background:#6ee7b7; flex-shrink:0; }
+.feature-stat-callout { background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:12px 14px; font-size:12px; color:#065f46; line-height:1.55; font-weight:500; margin-top:auto; }
+.alert-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:20px 24px; margin-bottom:14px; border-left-width:4px; }
+.alert-card.severity-high { border-left-color:#ef4444; } .alert-card.severity-medium { border-left-color:#f59e0b; } .alert-card.severity-positive { border-left-color:#10b981; }
+.alert-top { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+.severity-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.sev-high { background:#ef4444; } .sev-medium { background:#f59e0b; } .sev-positive { background:#10b981; }
+.alert-severity-badge { font-size:10px; font-weight:700; letter-spacing:0.05em; padding:2px 8px; border-radius:20px; }
+.badge-high { background:#fee2e2; color:#b91c1c; } .badge-medium { background:#fef3c7; color:#92400e; } .badge-positive { background:#d1fae5; color:#065f46; }
+.engine-tag { font-size:11px; font-weight:600; color:#374151; background:#f3f4f6; padding:2px 8px; border-radius:6px; }
+.alert-prompt { font-size:12px; color:#6b7280; margin-bottom:10px; }
+.alert-prompt strong { color:#374151; }
+.alert-quote { background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; font-size:12.5px; color:#374151; line-height:1.6; font-style:italic; margin-bottom:12px; }
+.alert-problem { font-size:12.5px; color:#374151; line-height:1.6; margin-bottom:12px; }
+.alert-problem strong { color:#111827; }
+.alert-fix-label { font-size:10px; font-weight:700; color:#9ca3af; letter-spacing:0.07em; text-transform:uppercase; margin-bottom:6px; }
+.alert-fix { font-size:12.5px; color:#374151; line-height:1.6; background:#f0fdf4; border-radius:8px; padding:10px 14px; margin-bottom:14px; border:1px solid #a7f3d0; }
+.sentiment-table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; margin-bottom:10px; }
+.sentiment-table th { font-size:11px; font-weight:700; color:#6b7280; letter-spacing:0.05em; text-transform:uppercase; padding:10px 16px; background:#f9fafb; border-bottom:1px solid #e5e7eb; text-align:left; }
+.sentiment-table td { padding:11px 16px; font-size:13px; color:#374151; border-bottom:1px solid #f3f4f6; }
+.sentiment-table tr:last-child td { border-bottom:none; }
+.sentiment-pills { display:flex; gap:6px; flex-wrap:wrap; }
+.pill { font-size:11px; font-weight:600; padding:2px 9px; border-radius:20px; }
+.pill-positive { background:#d1fae5; color:#065f46; } .pill-neutral { background:#dbeafe; color:#1e40af; } .pill-negative { background:#fee2e2; color:#b91c1c; }
+.trend-note { font-size:12px; color:#6b7280; font-style:italic; margin-top:8px; }
+.finding-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px 20px; margin-bottom:10px; }
+.finding-card-title { font-size:13px; font-weight:600; color:#111827; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+.finding-card p { font-size:12.5px; color:#374151; line-height:1.6; }
+.caps-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.cap-card-icon { font-size:18px; margin-bottom:8px; }
+.cap-card-title { font-size:13px; font-weight:700; color:#111827; margin-bottom:5px; }
+.cap-card p { font-size:12px; color:#6b7280; line-height:1.55; }
+.nf-scan-history { background:#fff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; }
+.nf-scan-history-row { display:flex; align-items:flex-start; gap:16px; padding:12px 20px; border-bottom:1px solid #f3f4f6; font-size:12.5px; }
+.nf-scan-history-row:last-child { border-bottom:none; }
+.nf-scan-date { font-weight:600; color:#374151; white-space:nowrap; min-width:60px; }
+.nf-scan-desc { color:#6b7280; line-height:1.5; }
+.prompt-table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.prompt-table th { font-size:11px; font-weight:700; color:#6b7280; letter-spacing:0.05em; text-transform:uppercase; padding:11px 16px; background:#f9fafb; border-bottom:1px solid #e5e7eb; text-align:left; white-space:nowrap; }
+.prompt-table td { padding:12px 16px; font-size:12.5px; color:#374151; border-bottom:1px solid #f3f4f6; vertical-align:top; }
+.prompt-table tr:last-child td { border-bottom:none; } .prompt-table tr:hover td { background:#fafafa; }
+.prompt-text { font-weight:500; color:#111827; } .volume-badge { font-size:11.5px; font-weight:600; color:#374151; }
+.appear-yes { font-size:13px; color:#059669; } .appear-no { font-size:13px; color:#d1d5db; }
+.opp-high { font-size:11.5px; font-weight:600; color:#b91c1c; } .opp-win { font-size:11.5px; font-weight:600; color:#059669; } .opp-raw { font-size:11.5px; font-weight:600; color:#2563eb; } .opp-med { font-size:11.5px; font-weight:600; color:#92400e; }
+.gap-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.gap-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.gap-prompt { font-family:'Inter Tight',sans-serif; font-size:15px; font-weight:700; color:#111827; margin-bottom:4px; }
+.gap-volume { font-size:12px; color:#6b7280; font-weight:500; }
+.gap-desc { font-size:13px; color:#374151; line-height:1.65; margin-bottom:12px; }
+.gap-action-label { font-size:10.5px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:6px; }
+.gap-action-text { font-size:12.5px; color:#374151; line-height:1.6; margin-bottom:12px; }
+.prompt-test-box { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:24px; }
+.prompt-test-input { width:100%; border:1.5px solid #e5e7eb; border-radius:8px; padding:12px 16px; font-size:14px; font-family:'Inter',sans-serif; color:#374151; margin-bottom:12px; resize:none; height:72px; outline:none; transition:border-color 0.15s; }
+.prompt-test-input:focus { border-color:#6ee7b7; } .prompt-test-input::placeholder { color:#9ca3af; }
+.prompt-test-note { font-size:12px; color:#9ca3af; margin-top:10px; font-style:italic; }
+.tracking-table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden; }
+.tracking-table th { font-size:11px; font-weight:700; color:#6b7280; letter-spacing:0.05em; text-transform:uppercase; padding:10px 18px; background:#f9fafb; border-bottom:1px solid #e5e7eb; text-align:left; }
+.tracking-table td { padding:12px 18px; font-size:13px; color:#374151; border-bottom:1px solid #f3f4f6; }
+.tracking-table tr:last-child td { border-bottom:none; }
+.tracking-delta { color:#059669; font-weight:600; font-size:12px; }
+.rewrite-block { background:#fff; border:1px solid #e5e7eb; border-radius:14px; margin-bottom:20px; overflow:hidden; }
+.rewrite-header { display:flex; align-items:center; justify-content:space-between; padding:18px 24px; border-bottom:1px solid #e5e7eb; flex-wrap:wrap; gap:12px; }
+.rewrite-product-name { font-family:'Inter Tight',sans-serif; font-size:15px; font-weight:800; color:#111827; }
+.rewrite-scores { display:flex; align-items:center; gap:10px; }
+.score-before { font-size:12px; color:#6b7280; display:flex; align-items:center; gap:4px; }
+.score-val-before { font-family:'Inter Tight',sans-serif; font-size:18px; font-weight:800; color:#ef4444; }
+.score-arrow { font-size:14px; color:#9ca3af; }
+.score-val-after { font-family:'Inter Tight',sans-serif; font-size:22px; font-weight:800; color:#059669; }
+.score-after-label { font-size:12px; color:#6b7280; }
+.rewrite-body { padding:20px 24px; }
+.before-after-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+.before-block { background:#fff5f5; border:1px solid #fecaca; border-radius:10px; padding:14px 16px; }
+.after-block { background:#f0fdf4; border:1px solid #a7f3d0; border-radius:10px; padding:14px 16px; }
+.ba-label { font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px; }
+.ba-label-before { color:#b91c1c; } .ba-label-after { color:#065f46; }
+.ba-text { font-size:12.5px; line-height:1.65; color:#374151; }
+.techniques-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.technique-badge { display:flex; align-items:center; gap:5px; background:#f3f4f6; border:1px solid #e5e7eb; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:500; color:#374151; }
+.technique-lift { font-size:11px; font-weight:700; color:#059669; background:#d1fae5; padding:1px 6px; border-radius:10px; }
+.why-box { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:12px 14px; font-size:12.5px; color:#92400e; line-height:1.6; margin-bottom:14px; }
+.why-box strong { color:#78350f; }
+.rewrite-note { font-size:12px; color:#9ca3af; font-style:italic; margin-bottom:14px; }
+.rewrite-footer { padding:14px 24px; border-top:1px solid #f3f4f6; display:flex; gap:10px; }
+.bulk-table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.bulk-table th { font-size:11px; font-weight:700; color:#6b7280; letter-spacing:0.05em; text-transform:uppercase; padding:11px 18px; background:#f9fafb; border-bottom:1px solid #e5e7eb; text-align:left; }
+.bulk-table td { padding:11px 18px; font-size:13px; color:#374151; border-bottom:1px solid #f3f4f6; }
+.bulk-table tr:last-child td { border-bottom:none; }
+.bulk-score-low { color:#dc2626; font-weight:700; } .bulk-score-ok { color:#6b7280; font-weight:600; } .bulk-score-after { color:#059669; font-weight:700; }
+.bulk-status-ready { font-size:11px; font-weight:600; color:#065f46; background:#d1fae5; padding:2px 9px; border-radius:20px; }
+.bulk-status-ok { font-size:11px; font-weight:600; color:#1e40af; background:#dbeafe; padding:2px 9px; border-radius:20px; }
+.bulk-status-more { font-size:11px; color:#9ca3af; }
+.how-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.how-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:20px; }
+.how-card-title { font-size:13px; font-weight:700; color:#111827; margin-bottom:8px; }
+.how-card p { font-size:12.5px; color:#6b7280; line-height:1.6; }
+.nf-new-badge { font-size:9px; font-weight:700; background:#7c3aed; color:#fff; padding:1px 6px; border-radius:8px; margin-left:auto; }
+.btn-send { background:#ede9fe; color:#5b21b6; border:none; }
+.btn-send:hover { background:#ddd6fe; }
+/* ─── AI Visibility Panel ─── */
+.ai-visibility-panel {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 24px; margin-bottom: 20px;
+}
+.ai-visibility-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.ai-visibility-title { font-size: 15px; font-weight: 700; }
+.ai-visibility-subtitle { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.ai-platform-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.ai-platform-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; text-align: center; }
+.ai-platform-icon { font-size: 20px; margin-bottom: 6px; }
+.ai-platform-name { font-size: 11px; color: #6b7280; font-weight: 600; margin-bottom: 4px; }
+.ai-platform-count { font-size: 22px; font-weight: 800; color: #111827; }
+.ai-platform-delta { font-size: 11px; font-weight: 600; margin-top: 2px; }
+.delta-up { color: #10b981; }
+.delta-down { color: #ef4444; }
+.delta-same { color: #6b7280; }
+.ai-mention-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+.ai-mention-item:last-child { border-bottom: none; }
+.ai-mention-badge { flex-shrink: 0; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 8px; white-space: nowrap; margin-top: 2px; }
+.badge-chatgpt { background: #d1fae5; color: #065f46; }
+.badge-perplexity { background: #dbeafe; color: #1e40af; }
+.badge-gemini { background: #fef3c7; color: #92400e; }
+.badge-claude { background: #ede9fe; color: #5b21b6; }
+.ai-mention-text { flex: 1; line-height: 1.5; color: #374151; font-style: italic; }
+.ai-mention-query { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+.ai-mention-status { flex-shrink: 0; }
+
+/* ─── Handoff Flow ─── */
+.handoff-flow { display: flex; align-items: center; gap: 0; margin-bottom: 4px; overflow-x: auto; }
+.handoff-agent {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 12px 14px; min-width: 90px; text-align: center; flex-shrink: 0;
+}
+.handoff-agent.active-flow { border-color: #6ee7b7; background: #f0fdf4; }
+.handoff-agent .ha-icon { font-size: 18px; }
+.handoff-agent .ha-name { font-size: 12px; font-weight: 700; color: #111827; }
+.handoff-agent .ha-action { font-size: 10px; color: #6b7280; margin-top: 2px; line-height: 1.3; }
+.handoff-arrow { font-size: 18px; color: #6ee7b7; font-weight: 700; padding: 0 8px; flex-shrink: 0; }
+.handoff-example { font-size: 12px; color: #6b7280; margin-top: 12px; padding: 10px 14px; background: #f9fafb; border-radius: 8px; line-height: 1.5; }
+
+/* ─── Agentic Storefront ─── */
+.agentic-alert { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 12px; }
+.agentic-alert .aa-icon { font-size: 20px; flex-shrink: 0; }
+.agentic-alert .aa-body { font-size: 13px; line-height: 1.6; }
+.agentic-alert .aa-body strong { font-weight: 700; display: block; margin-bottom: 4px; }
+.agentic-readiness-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.agentic-check { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; }
+.agentic-check .ac-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.agentic-check .ac-status { font-size: 16px; }
+.agentic-check .ac-title { font-size: 13px; font-weight: 700; }
+.agentic-check .ac-desc { font-size: 12px; color: #6b7280; line-height: 1.5; }
+.agentic-check.pass { border-color: #a7f3d0; background: #f0fdf4; }
+.agentic-check.fail { border-color: #fca5a5; background: #fef2f2; }
+.agentic-check.warn { border-color: #fde68a; background: #fffbeb; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="nav-logo">Plug In <span>AI Team</span></div>
+  <div class="nav-center">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+    <strong>Lumière Candles</strong>
+    <span>·</span>
+    <span class="nav-badge">Pro Plan</span>
+  </div>
+  <div class="nav-right">
+    <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+    <div class="avatar-circle">MK</div>
+  </div>
+</nav>
+
+<div class="body-row">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section-label">Menu</div>
+  <div class="sidebar-link active" onclick="showPage('dashboard')">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Overview
+  </div>
+  <div class="sidebar-link" onclick="showPage('dashboard')">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Activity log
+  </div>
+  <div class="sidebar-link" onclick="showPage('dashboard')">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    Settings
+  </div>
+
+  <div class="sidebar-section-label">Your team</div>
+
+  <div class="agent-sidebar-link" onclick="showPage('kai')">
+    <div class="agent-dot dot-blue"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Kai</div>
+      <div class="agent-role-small">Keyword Analyst</div>
+    </div>
+    <div class="agent-status-text">Active</div>
+  </div>
+
+  <div class="agent-sidebar-link" onclick="showPage('nora')">
+    <div class="agent-dot dot-green"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Nora</div>
+      <div class="agent-role-small">AEO Expert</div>
+    </div>
+    <div class="agent-status-text">Active</div>
+  </div>
+
+  <div class="agent-sidebar-link" onclick="showPage('alex')">
+    <div class="agent-dot dot-blue"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Alex</div>
+      <div class="agent-role-small">SEO Expert</div>
+    </div>
+    <div class="agent-status-text">Working</div>
+  </div>
+
+  <div class="agent-sidebar-link" onclick="showPage('mia')">
+    <div class="agent-dot dot-green"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Mia</div>
+      <div class="agent-role-small">Blog Writer</div>
+    </div>
+    <div class="agent-status-text">Active</div>
+  </div>
+
+  <div class="agent-sidebar-link" onclick="showPage('sam')">
+    <div class="agent-dot dot-grey"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Sam</div>
+      <div class="agent-role-small">Developer</div>
+    </div>
+    <div class="agent-status-text">Idle</div>
+  </div>
+
+  <div class="sidebar-section-label" style="margin-top:12px;">Coming soon</div>
+
+  <div class="agent-sidebar-link" onclick="showPage('vera')">
+    <div class="agent-dot" style="background:#8b5cf6;"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Vera</div>
+      <div class="agent-role-small">Brand Guardian</div>
+    </div>
+    <span class="nf-new-badge">NEW</span>
+  </div>
+
+  <div class="agent-sidebar-link" onclick="showPage('promptlab')">
+    <div class="agent-dot" style="background:#8b5cf6;"></div>
+    <div class="agent-meta">
+      <div class="agent-name">Prompt Lab</div>
+      <div class="agent-role-small">AI Search Research</div>
+    </div>
+    <span class="nf-new-badge">NEW</span>
+  </div>
+
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: DASHBOARD -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+
+  <div class="intro-banner">
+    <h1>Meet your AI store team</h1>
+    <p>5 specialists working on your store every week — finding gaps, writing content, fixing code, and monitoring competitors.</p>
+    <div class="banner-stats">
+      <div class="banner-stat">
+        <div class="stat-number">23</div>
+        <div class="stat-label">opportunities found this week</div>
+      </div>
+      <div class="banner-stat">
+        <div class="stat-number">5</div>
+        <div class="stat-label">awaiting your approval</div>
+      </div>
+      <div class="banner-stat">
+        <div class="stat-number">7</div>
+        <div class="stat-label">changes applied last week</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Pending your approval</div>
+    <div class="section-sub">Review these before the team's next run on Thursday.</div>
+    <div class="pending-list">
+
+      <div class="pending-item">
+        <div class="pending-avatar color-keyword">🔑</div>
+        <div class="pending-meta">
+          <div class="pending-label">Kai · Keyword Analyst</div>
+          <div class="pending-title">Add "handmade soy candle gifts" to Gift Candles collection title + meta</div>
+          <div class="pending-desc">1,200 searches/mo · Low competition · CandleLux is slow on mobile — faster store = better ranking</div>
+        </div>
+        <div class="pending-actions">
+          <button class="btn-approve">Approve</button>
+          <button class="btn-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="pending-item">
+        <div class="pending-avatar color-aeo">🤖</div>
+        <div class="pending-meta">
+          <div class="pending-label">Nora · AEO Expert</div>
+          <div class="pending-title">Publish llms.txt — AI search visibility file</div>
+          <div class="pending-desc">Tells ChatGPT, Perplexity and Claude exactly what your store sells. 82% of AI-cited stores have this.</div>
+        </div>
+        <div class="pending-actions">
+          <button class="btn-approve">Approve</button>
+          <button class="btn-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="pending-item">
+        <div class="pending-avatar color-seo">📊</div>
+        <div class="pending-meta">
+          <div class="pending-label">Alex · SEO Expert</div>
+          <div class="pending-title">Add star rating schema to 12 products (aggregateRating)</div>
+          <div class="pending-desc">Your 4.9-star reviews are invisible in Google search results right now. This fixes that.</div>
+        </div>
+        <div class="pending-actions">
+          <button class="btn-approve">Approve</button>
+          <button class="btn-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="pending-item">
+        <div class="pending-avatar color-content">✍️</div>
+        <div class="pending-meta">
+          <div class="pending-label">Mia · Blog Writer</div>
+          <div class="pending-title">"Are soy candles better for your health?" — ready to publish</div>
+          <div class="pending-desc">2,900 searches/mo · EEAT 84/100 · PAS framework · 1,420 words · 3 named citations</div>
+        </div>
+        <div class="pending-actions">
+          <button class="btn-approve">Approve</button>
+          <button class="btn-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="pending-item">
+        <div class="pending-avatar color-seo">📊</div>
+        <div class="pending-meta">
+          <div class="pending-label">Alex · SEO Expert</div>
+          <div class="pending-title">Add FAQPage schema to Lavender Dreams product page</div>
+          <div class="pending-desc">2 questions ready — makes your FAQ visible directly in Google and AI engines.</div>
+        </div>
+        <div class="pending-actions">
+          <button class="btn-approve">Approve</button>
+          <button class="btn-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AI VISIBILITY TRACKING (Improvement #1 + #9) -->
+  <div class="section">
+    <div class="section-title">Your brand in AI search — this week</div>
+    <div class="section-sub">Vera tracks every time an AI engine mentions Lumière Candles. This is your closed-loop result panel.</div>
+
+    <div class="ai-visibility-panel">
+      <div class="ai-visibility-header">
+        <div>
+          <div class="ai-visibility-title">17 AI mentions detected</div>
+          <div class="ai-visibility-subtitle">↑4 vs last week · 14 accurate · 3 need correction (Vera has drafts ready)</div>
+        </div>
+        <div style="font-size:11px;color:#6b7280;text-align:right;">Week of Mar 17–23, 2026</div>
+      </div>
+
+      <div class="ai-platform-grid">
+        <div class="ai-platform-card">
+          <div class="ai-platform-icon">🟢</div>
+          <div class="ai-platform-name">ChatGPT</div>
+          <div class="ai-platform-count">7</div>
+          <div class="ai-platform-delta delta-up">↑3 vs last week</div>
+        </div>
+        <div class="ai-platform-card">
+          <div class="ai-platform-icon">🔵</div>
+          <div class="ai-platform-name">Perplexity</div>
+          <div class="ai-platform-count">5</div>
+          <div class="ai-platform-delta delta-up">↑1 vs last week</div>
+        </div>
+        <div class="ai-platform-card">
+          <div class="ai-platform-icon">🟡</div>
+          <div class="ai-platform-name">Gemini</div>
+          <div class="ai-platform-count">3</div>
+          <div class="ai-platform-delta delta-same">same as last week</div>
+        </div>
+        <div class="ai-platform-card">
+          <div class="ai-platform-icon">🟣</div>
+          <div class="ai-platform-name">Claude</div>
+          <div class="ai-platform-count">2</div>
+          <div class="ai-platform-delta delta-up">↑2 — new this week</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:#6b7280;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">Recent accurate mentions</div>
+      <div class="ai-mention-item">
+        <span class="ai-mention-badge badge-chatgpt">ChatGPT</span>
+        <div>
+          <div class="ai-mention-text">"Lumière Candles is a well-regarded independent soy candle maker with over 40 scent options and strong eco credentials."</div>
+          <div class="ai-mention-query">Query: "best soy candle brands for home" · Mar 21</div>
+        </div>
+        <span style="font-size:18px;color:#10b981;">✓</span>
+      </div>
+      <div class="ai-mention-item">
+        <span class="ai-mention-badge badge-perplexity">Perplexity</span>
+        <div>
+          <div class="ai-mention-text">"Lumière uses USDA-certified soy wax and cotton wicks — cited in 2 candle safety guides as a non-toxic option."</div>
+          <div class="ai-mention-query">Query: "non-toxic candles safe for babies" · Mar 20</div>
+        </div>
+        <span style="font-size:18px;color:#10b981;">✓</span>
+      </div>
+      <div class="ai-mention-item">
+        <span class="ai-mention-badge badge-claude">Claude</span>
+        <div>
+          <div class="ai-mention-text">"Lumière Candles is transparent about ingredient sourcing with a dedicated materials page — good example of EEAT signals."</div>
+          <div class="ai-mention-query">Query: "small batch candle makers with transparent sourcing" · Mar 19</div>
+        </div>
+        <span style="font-size:18px;color:#10b981;">✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROSS-AGENT HANDOFF (Improvement #6) -->
+  <div class="section">
+    <div class="section-title">How your team works together this week</div>
+    <div class="section-sub">Agents don't work in silos — they hand off to each other automatically.</div>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;margin-bottom:16px;">
+      <div style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Active handoff chain · Mar 23</div>
+      <div class="handoff-flow">
+        <div class="handoff-agent active-flow">
+          <div class="ha-icon">🔑</div>
+          <div class="ha-name">Kai</div>
+          <div class="ha-action">Found "non-toxic candles bedroom" gap (1,200/mo)</div>
+        </div>
+        <div class="handoff-arrow">→</div>
+        <div class="handoff-agent active-flow">
+          <div class="ha-icon">✍️</div>
+          <div class="ha-name">Mia</div>
+          <div class="ha-action">Drafting 1,400-word post with PAS + EEAT signals</div>
+        </div>
+        <div class="handoff-arrow">→</div>
+        <div class="handoff-agent">
+          <div class="ha-icon">🤖</div>
+          <div class="ha-name">Nora</div>
+          <div class="ha-action">Will score for AEO before publish</div>
+        </div>
+        <div class="handoff-arrow">→</div>
+        <div class="handoff-agent">
+          <div class="ha-icon">🛠️</div>
+          <div class="ha-name">Sam</div>
+          <div class="ha-action">Will add FAQPage schema after approval</div>
+        </div>
+      </div>
+      <div class="handoff-example">
+        <strong>What triggered this:</strong> Kai found that CandleLux ranks #2 for "non-toxic candles for bedroom" (1,200/mo) and you have no content on this. Mia was briefed automatically. Once you approve Mia's draft, Nora scores it, then Sam adds the schema. Nothing goes live without your sign-off at each step.
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;">
+      <div style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;">Completed handoff · Mar 16</div>
+      <div class="handoff-flow">
+        <div class="handoff-agent active-flow">
+          <div class="ha-icon">🤖</div>
+          <div class="ha-name">Nora</div>
+          <div class="ha-action">Found robots.txt blocking PerplexityBot</div>
+        </div>
+        <div class="handoff-arrow">→</div>
+        <div class="handoff-agent active-flow">
+          <div class="ha-icon">🛠️</div>
+          <div class="ha-name">Sam</div>
+          <div class="ha-action">Fixed robots.txt · added ALLOW rule</div>
+        </div>
+        <div class="handoff-arrow">→</div>
+        <div class="handoff-agent active-flow">
+          <div class="ha-icon">🤖</div>
+          <div class="ha-name">Nora</div>
+          <div class="ha-action">Confirmed Perplexity citation 6 days later</div>
+        </div>
+      </div>
+      <div class="handoff-example">
+        <strong>Result:</strong> Lumière Candles earned its first Perplexity citation the week after Sam applied the robots.txt fix. Nora detected it in the Mar 23 scan.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Your team</div>
+    <div class="section-sub">Click any agent to see their full report.</div>
+    <div class="agent-grid">
+
+      <div class="agent-card" onclick="showPage('kai')">
+        <div class="card-avatar color-keyword">🔑</div>
+        <div class="card-name">Kai</div>
+        <div class="card-role">Keyword Analyst</div>
+        <div class="card-status"><span style="color:#3b82f6">●</span> Active</div>
+        <div class="card-last">8 findings · 2d ago</div>
+      </div>
+
+      <div class="agent-card" onclick="showPage('nora')">
+        <div class="card-avatar color-aeo">🤖</div>
+        <div class="card-name">Nora</div>
+        <div class="card-role">AEO Expert</div>
+        <div class="card-status"><span style="color:#6ee7b7">●</span> Active</div>
+        <div class="card-last">Score 52/100 · 2d ago</div>
+      </div>
+
+      <div class="agent-card" onclick="showPage('alex')">
+        <div class="card-avatar color-seo">📊</div>
+        <div class="card-name">Alex</div>
+        <div class="card-role">SEO Expert</div>
+        <div class="card-status"><span style="color:#3b82f6">●</span> Scanning…</div>
+        <div class="card-last">Started 4h ago</div>
+      </div>
+
+      <div class="agent-card" onclick="showPage('mia')">
+        <div class="card-avatar color-content">✍️</div>
+        <div class="card-name">Mia</div>
+        <div class="card-role">Blog Writer</div>
+        <div class="card-status"><span style="color:#6ee7b7">●</span> Active</div>
+        <div class="card-last">2 posts ready</div>
+      </div>
+
+      <div class="agent-card" onclick="showPage('sam')">
+        <div class="card-avatar color-dev">🛠️</div>
+        <div class="card-name">Sam</div>
+        <div class="card-role">Developer</div>
+        <div class="card-status"><span style="color:#d1d5db">●</span> Idle</div>
+        <div class="card-last">4 changes queued</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<!-- /page-dashboard -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: KAI -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-kai" class="page">
+
+  <div class="agent-header">
+    <div class="agent-header-avatar color-keyword">🔑</div>
+    <div class="agent-header-meta">
+      <h2>Kai</h2>
+      <div class="agent-role-tag">Keyword Analyst · Search Opportunity Research</div>
+      <div class="agent-tagline">Kai finds keyword gaps, monitors competitor rankings, and surfaces opportunities your store isn't capitalising on yet — every week, automatically.</div>
+    </div>
+    <div class="agent-header-actions">
+      <button class="btn btn-scan">⟳ Run scan now</button>
+      <button class="btn btn-green">✓ Apply all (3)</button>
+    </div>
+  </div>
+
+  <div class="scan-bar">
+    <div class="scan-status"><div class="scan-dot green"></div> Ready</div>
+    <div class="scan-meta">
+      <span>Last scan: 2 days ago</span>
+      <span>Next scheduled: 5 days</span>
+    </div>
+    <div class="scan-findings">8 findings this week</div>
+  </div>
+
+  <!-- Setup -->
+  <div class="section">
+    <div class="section-title">Setup</div>
+    <div class="setup-steps">
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta">
+          <div class="step-title">Connect your store</div>
+          <div class="step-desc">Lumière Candles · lumierecandles.com</div>
+        </div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta">
+          <div class="step-title">Set your niche and competitors</div>
+          <div class="step-desc">Niche: handmade soy candles. Competitors: CandleLux, The Soy Co, Flicker & Flame</div>
+        </div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta">
+          <div class="step-title">Set keyword priorities</div>
+          <div class="step-desc">Focus: gift candles, soy candles, non-toxic candles · Exclude: wholesale, DIY</div>
+        </div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capabilities -->
+  <div class="section">
+    <div class="section-title">What Kai does</div>
+    <div class="cap-grid">
+      <div class="cap-card">
+        <div class="cap-icon">🔍</div>
+        <div class="cap-meta"><h4>Keyword gap analysis</h4><p>Finds searches your competitors rank for that you don't appear in yet.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">📈</div>
+        <div class="cap-meta"><h4>Opportunity scoring</h4><p>Ranks each keyword by volume, competition level, and your realistic chance of ranking.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">🕵️</div>
+        <div class="cap-meta"><h4>Competitor monitoring</h4><p>Tracks competitor rankings, traffic estimates, and content moves every scan.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">🏷️</div>
+        <div class="cap-meta"><h4>Title & meta suggestions</h4><p>Rewrites collection and product titles to include high-value keywords naturally.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">📅</div>
+        <div class="cap-meta"><h4>Seasonal opportunities</h4><p>Surfaces seasonal search trends 4–6 weeks before peak — Mother's Day, Christmas, etc.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">🤝</div>
+        <div class="cap-meta"><h4>Briefs for Mia</h4><p>Sends keyword-targeted post briefs directly to Mia when a content gap is the best fix.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Findings -->
+  <div class="section">
+    <div class="section-title">Keyword findings this week</div>
+    <div class="section-sub">8 opportunities identified. 3 are ready to apply.</div>
+    <div class="findings-list">
+      <div class="finding-item">
+        <div class="finding-icon">🔑</div>
+        <div class="finding-meta">
+          <div class="finding-title">Gift Candles collection — missing "soy candle gift set" in title</div>
+          <div class="finding-desc">Current title: "Gift Candles". Target keyword: "soy candle gift set" — 2,400/mo, CandleLux ranks #4. You're not in top 20.</div>
+        </div>
+        <span class="finding-impact impact-high">High</span>
+      </div>
+      <div class="finding-item">
+        <div class="finding-icon">🔑</div>
+        <div class="finding-meta">
+          <div class="finding-title">"non-toxic candles for bedroom" — no content exists (1,200/mo)</div>
+          <div class="finding-desc">Medium competition. Mia briefed to write a 1,400-word post targeting this query with EEAT signals.</div>
+        </div>
+        <span class="finding-impact impact-high">High</span>
+      </div>
+      <div class="finding-item">
+        <div class="finding-icon">🔑</div>
+        <div class="finding-meta">
+          <div class="finding-title">Homepage meta missing "handmade soy candles UK"</div>
+          <div class="finding-desc">880/mo UK-specific search. No competitor is fully optimised for this — opportunity to own it.</div>
+        </div>
+        <span class="finding-impact impact-med">Medium</span>
+      </div>
+      <div class="finding-item">
+        <div class="finding-icon">🔑</div>
+        <div class="finding-meta">
+          <div class="finding-title">Lavender Dreams page missing "lavender soy candle" in H1</div>
+          <div class="finding-desc">1,600/mo. Your H1 is "Lavender Dreams" — adding the keyword phrase costs nothing and lifts rankings.</div>
+        </div>
+        <span class="finding-impact impact-med">Medium</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Competitor Intelligence -->
+  <div class="section">
+    <div class="section-title">Competitor intelligence — this week</div>
+    <div class="section-sub">Kai monitors your competitors' traffic, rankings, and moves — not just your own gaps.</div>
+    <div class="competitor-intel-grid">
+
+      <div class="competitor-intel-card">
+        <div class="comp-header">
+          <div>
+            <div class="comp-name">CandleLux</div>
+            <div class="comp-domain">candlelux.com</div>
+          </div>
+          <div class="comp-traffic">~45,000/mo</div>
+        </div>
+        <div class="comp-section-label">Top ranking pages</div>
+        <div class="comp-page">Homepage</div>
+        <div class="comp-page">/collections/gift-candles — ranks #4 for "soy candle gift set"</div>
+        <div class="comp-page">/blogs/candle-care</div>
+        <div class="comp-weakness">
+          <div class="comp-weakness-label">⚡ Weakness</div>
+          <div class="comp-weakness-text">Slow mobile speed (71/100). Their #1 traffic page loads in 4.2s on mobile. Your score: 92/100.</div>
+        </div>
+      </div>
+
+      <div class="competitor-intel-card">
+        <div class="comp-header">
+          <div>
+            <div class="comp-name">The Soy Co</div>
+            <div class="comp-domain">thesoycо.com</div>
+          </div>
+          <div class="comp-traffic">~18,000/mo</div>
+        </div>
+        <div class="comp-section-label">Top ranking pages</div>
+        <div class="comp-page">Homepage</div>
+        <div class="comp-page">/collections/soy-candles</div>
+        <div class="comp-page">/blogs/about-soy-wax</div>
+        <div class="comp-weakness">
+          <div class="comp-weakness-label">⚡ Weakness</div>
+          <div class="comp-weakness-text">4 pages with duplicate meta titles. Zero AEO presence. Trustpilot reviews cite "slow shipping communication" repeatedly.</div>
+        </div>
+      </div>
+
+      <div class="competitor-intel-card">
+        <div class="comp-header">
+          <div>
+            <div class="comp-name">Flicker &amp; Flame</div>
+            <div class="comp-domain">flickerflame.co</div>
+          </div>
+          <div class="comp-traffic">~8,000/mo</div>
+        </div>
+        <div class="comp-section-label">Top ranking pages</div>
+        <div class="comp-page">Homepage (brand search only)</div>
+        <div class="comp-page">/collections/all</div>
+        <div class="comp-page">No blog content</div>
+        <div class="comp-weakness">
+          <div class="comp-weakness-label">⚡ Weakness</div>
+          <div class="comp-weakness-text">Extremely thin content. No blog, no schema, no AEO presence. Almost no keyword targeting beyond brand terms.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Leverage Opportunities -->
+  <div class="section">
+    <div class="section-title">Leverage opportunities</div>
+    <div class="section-sub">Based on competitor weaknesses Kai found this week.</div>
+    <div class="leverage-grid">
+
+      <div class="leverage-card">
+        <div class="leverage-header">
+          <div class="leverage-num">1</div>
+          <div class="leverage-title">CandleLux is slow on mobile. You're not.</div>
+        </div>
+        <div class="leverage-body">
+          Their mobile speed: <strong>71/100</strong>. Yours: <strong>92/100</strong>. Their #1 traffic page loads in 4.2s on mobile — Google's threshold for ranking drop-off. Mobile is 67% of Shopify traffic. Targeting the same keywords with a faster store means better Google placement on mobile searches, where most buyers actually are.
+        </div>
+        <div class="leverage-action">
+          <strong>Action</strong>
+          Add "handmade soy candle gifts" to your Gift Candles collection page title and meta description. Kai has drafted both — ready to apply.
+        </div>
+      </div>
+
+      <div class="leverage-card">
+        <div class="leverage-header">
+          <div class="leverage-num">2</div>
+          <div class="leverage-title">Nobody owns "non-toxic candles for bedroom"</div>
+        </div>
+        <div class="leverage-body">
+          1,200 searches/month. Medium competition. 2 of your 3 competitors have zero content targeting this query. The one blog post that exists on this topic was last updated in 2021. A fresh post with EEAT signals — named sources, statistics, clear author — would rank and get cited in AI answers.
+        </div>
+        <div class="leverage-action">
+          <strong>Action</strong>
+          Kai has flagged this to Mia. Brief is ready. Post will be included in Mia's next content run if you approve.
+        </div>
+      </div>
+
+      <div class="leverage-card">
+        <div class="leverage-header">
+          <div class="leverage-num">3</div>
+          <div class="leverage-title">The Soy Co is losing trust on shipping</div>
+        </div>
+        <div class="leverage-body">
+          Multiple Trustpilot reviews mention "no updates on shipping" and "no communication after ordering." They rank for "fast delivery soy candles" — but can't back it up. If your delivery is reliable, this is a real conversion angle worth testing in meta descriptions on your product pages.
+        </div>
+        <div class="leverage-action">
+          <strong>Action</strong>
+          Alex to update meta descriptions on 3 product pages to reference your delivery reliability. Alex has drafted them — pending your review.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Predicted Competitor Moves -->
+  <div class="section">
+    <div class="section-title">What competitors are likely to do next</div>
+    <div class="section-sub">Kai looks for signals — job postings, llms.txt changes, new page additions — that suggest upcoming competitor moves.</div>
+    <div class="prediction-grid">
+
+      <div class="prediction-card">
+        <div class="pred-conf pred-high">HIGH confidence</div>
+        <div class="pred-body">
+          <div class="pred-who">CandleLux — gift guide blog series before Mother's Day</div>
+          <div class="pred-signal">Signal: They posted a job for "Content Marketing Manager" 3 weeks ago. Typical lead time for content publishing is 4–6 weeks after hire. If they publish a Mother's Day gift guide before you, they'll own "candle gifts for mother's day" queries (3,600/mo) for the season.</div>
+          <div class="pred-window">Window to act: 4–5 weeks</div>
+        </div>
+      </div>
+
+      <div class="prediction-card">
+        <div class="pred-conf pred-med">MEDIUM confidence</div>
+        <div class="pred-body">
+          <div class="pred-who">The Soy Co — improving schema and AEO presence</div>
+          <div class="pred-signal">Signal: They recently added an llms.txt file — Kai detected it this week for the first time. They're aware of AEO but moving slowly. You and The Soy Co are currently tied at low AEO scores (52 vs 61). First to improve their content structure and authority signals wins the AI citation race in this niche.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scan History -->
+  <div class="section">
+    <div class="section-title">Scan history</div>
+    <div class="scan-history">
+      <div class="scan-hist-item">
+        <div class="scan-hist-date">Mar 23, 2026</div>
+        <div class="scan-hist-findings">8 findings · 3 applied by Sam · Competitor intel updated</div>
+        <span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span>
+      </div>
+      <div class="scan-hist-item">
+        <div class="scan-hist-date">Mar 16, 2026</div>
+        <div class="scan-hist-findings">5 findings · 2 applied · Flicker & Flame traffic drop detected</div>
+        <span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span>
+      </div>
+      <div class="scan-hist-item">
+        <div class="scan-hist-date">Mar 9, 2026</div>
+        <div class="scan-hist-findings">6 findings · 4 applied · CandleLux new gift collection detected</div>
+        <span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span>
+      </div>
+      <div class="scan-hist-item">
+        <div class="scan-hist-date">Mar 2, 2026</div>
+        <div class="scan-hist-findings">9 findings · 6 applied · Seasonal keywords added for Mother's Day</div>
+        <span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="cta-row">
+      <button class="btn btn-green">✓ Apply all approved changes</button>
+      <button class="btn btn-secondary">Download keyword report</button>
+      <button class="btn btn-scan">⟳ Run scan now</button>
+    </div>
+  </div>
+
+</div>
+<!-- /page-kai -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: NORA -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-nora" class="page">
+
+  <div class="agent-header">
+    <div class="agent-header-avatar color-aeo">🤖</div>
+    <div class="agent-header-meta">
+      <h2>Nora</h2>
+      <div class="agent-role-tag">AEO Expert · Answer Engine Optimization</div>
+      <div class="agent-tagline">Nora optimises your store to appear in AI-generated answers — ChatGPT, Perplexity, Gemini, and Claude. Every scan she checks 20 queries, audits your content structure, and implements fixes that make AI engines cite your store.</div>
+    </div>
+    <div class="agent-header-actions">
+      <button class="btn btn-scan">⟳ Run scan now</button>
+      <button class="btn btn-green">✓ Apply all (4)</button>
+    </div>
+  </div>
+
+  <div class="scan-bar">
+    <div class="scan-status"><div class="scan-dot green"></div> Ready</div>
+    <div class="scan-meta">
+      <span>Last scan: 2 days ago</span>
+      <span>Tracking: 20 queries</span>
+    </div>
+    <div class="scan-findings">AI visible: 2 / 20 queries</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Setup</div>
+    <div class="setup-steps">
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta">
+          <div class="step-title">Connect your store</div>
+          <div class="step-desc">lumierecandles.com · 47 pages indexed</div>
+        </div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta">
+          <div class="step-title">Set target queries</div>
+          <div class="step-desc">20 queries configured · "best soy candles UK", "non-toxic candles", "soy vs paraffin" and more</div>
+        </div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step pending-step">
+        <div class="step-icon pending-icon">!</div>
+        <div class="step-meta">
+          <div class="step-title">Add author profile</div>
+          <div class="step-desc">Required for E-E-A-T signals — Nora can't add author schema to posts without your name and credentials.</div>
+        </div>
+        <span class="step-badge badge-pending">Action needed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEO Score -->
+  <div class="section">
+    <div class="section-title">Your AI visibility score — this week</div>
+    <div class="section-sub">Based on Princeton GEO research (KDD 2024) — the 6 factors that predict whether AI engines cite your content.</div>
+
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:20px;">
+      <div style="text-align:center;">
+        <div style="font-family:'Inter Tight',sans-serif;font-size:44px;font-weight:700;color:#111827;line-height:1;">52</div>
+        <div style="font-size:12px;color:#6b7280;margin-top:4px;">Your composite score</div>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">Room to grow. CandleLux scores 74. These 6 categories show exactly where the gap is.</div>
+        <div style="height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;">
+          <div style="width:52%;height:100%;background:#6ee7b7;border-radius:99px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-top:4px;"><span>0</span><span>50</span><span>100</span></div>
+      </div>
+    </div>
+
+    <div class="score-category">
+      <div class="score-cat-label"><div class="score-cat-name">Authority Signals</div><div class="score-cat-gap">2 statistics vs 14 on CandleLux. Named citations: 1 vs 9.</div></div>
+      <span class="score-weight">30%</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-col"><div class="score-bar-label">You</div><div class="score-bar-track"><div class="score-bar-fill fill-you" style="width:38%"></div></div><div class="score-num" style="color:#065f46">38</div></div>
+        <div class="score-bar-col"><div class="score-bar-label">CandleLux</div><div class="score-bar-track"><div class="score-bar-fill fill-comp" style="width:74%"></div></div><div class="score-num" style="color:#991b1b">74</div></div>
+      </div>
+    </div>
+    <div class="score-category">
+      <div class="score-cat-label"><div class="score-cat-name">Content Structure</div><div class="score-cat-gap">FAQ sections exist but lack answer-first patterns. 4 pages with broken H1→H2→H3 hierarchy.</div></div>
+      <span class="score-weight">20%</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-col"><div class="score-bar-label">You</div><div class="score-bar-track"><div class="score-bar-fill fill-you" style="width:62%"></div></div><div class="score-num" style="color:#065f46">62</div></div>
+        <div class="score-bar-col"><div class="score-bar-label">CandleLux</div><div class="score-bar-track"><div class="score-bar-fill fill-comp" style="width:71%"></div></div><div class="score-num" style="color:#991b1b">71</div></div>
+      </div>
+    </div>
+    <div class="score-category">
+      <div class="score-cat-label"><div class="score-cat-name">Entity Clarity</div><div class="score-cat-gap">3 vague claims detected ("many experts say", "research suggests", "customers love"). CandleLux: 0.</div></div>
+      <span class="score-weight">20%</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-col"><div class="score-bar-label">You</div><div class="score-bar-track"><div class="score-bar-fill fill-you" style="width:44%"></div></div><div class="score-num" style="color:#065f46">44</div></div>
+        <div class="score-bar-col"><div class="score-bar-label">CandleLux</div><div class="score-bar-track"><div class="score-bar-fill fill-comp" style="width:68%"></div></div><div class="score-num" style="color:#991b1b">68</div></div>
+      </div>
+    </div>
+    <div class="score-category">
+      <div class="score-cat-label"><div class="score-cat-name">Technical Crawlability</div><div class="score-cat-gap">llms.txt missing. Citation bots (PerplexityBot, ChatGPT-User) not configured in robots.txt.</div></div>
+      <span class="score-weight">15%</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-col"><div class="score-bar-label">You</div><div class="score-bar-track"><div class="score-bar-fill fill-you" style="width:71%"></div></div><div class="score-num" style="color:#065f46">71</div></div>
+        <div class="score-bar-col"><div class="score-bar-label">CandleLux</div><div class="score-bar-track"><div class="score-bar-fill fill-comp" style="width:85%"></div></div><div class="score-num" style="color:#991b1b">85</div></div>
+      </div>
+    </div>
+    <div class="score-category">
+      <div class="score-cat-label"><div class="score-cat-name">Freshness</div><div class="score-cat-gap">6 pages have no dateModified. Perplexity weighs this heavily when deciding what to cite.</div></div>
+      <span class="score-weight">10%</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-col"><div class="score-bar-label">You</div><div class="score-bar-track"><div class="score-bar-fill fill-you" style="width:55%"></div></div><div class="score-num" style="color:#065f46">55</div></div>
+        <div class="score-bar-col"><div class="score-bar-label">CandleLux</div><div class="score-bar-track"><div class="score-bar-fill fill-comp" style="width:79%"></div></div><div class="score-num" style="color:#991b1b">79</div></div>
+      </div>
+    </div>
+    <div class="score-category">
+      <div class="score-cat-label"><div class="score-cat-name">Anti-patterns</div><div class="score-cat-gap">Minor: 2 pages have keyword stuffing signals in meta descriptions.</div></div>
+      <span class="score-weight">5%</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-col"><div class="score-bar-label">You</div><div class="score-bar-track"><div class="score-bar-fill fill-you" style="width:80%"></div></div><div class="score-num" style="color:#065f46">80</div></div>
+        <div class="score-bar-col"><div class="score-bar-label">CandleLux</div><div class="score-bar-track"><div class="score-bar-fill fill-comp" style="width:85%"></div></div><div class="score-num" style="color:#991b1b">85</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div class="section-sub" style="margin-bottom:10px;">All competitors compared</div>
+      <div class="composite-bar-wrap">
+        <div class="composite-row"><div class="composite-name" style="font-weight:700;color:#065f46">You</div><div class="composite-track"><div class="composite-fill" style="width:52%;background:#6ee7b7;"></div></div><div class="composite-score">52</div></div>
+        <div class="composite-row"><div class="composite-name">CandleLux</div><div class="composite-track"><div class="composite-fill" style="width:74%;background:#f87171;"></div></div><div class="composite-score">74</div></div>
+        <div class="composite-row"><div class="composite-name">The Soy Co</div><div class="composite-track"><div class="composite-fill" style="width:61%;background:#fbbf24;"></div></div><div class="composite-score">61</div></div>
+        <div class="composite-row"><div class="composite-name">Flicker &amp; Flame</div><div class="composite-track"><div class="composite-fill" style="width:38%;background:#e5e7eb;"></div></div><div class="composite-score">38</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Platform Analysis -->
+  <div class="section">
+    <div class="section-title">How each AI engine sees your store</div>
+    <div class="section-sub">Each platform weights signals differently. Nora checks all four every week.</div>
+    <div class="platform-grid">
+      <div class="platform-card">
+        <div class="platform-card-header"><div class="platform-name">ChatGPT</div><span class="platform-status status-low">🔴 Low visibility</span></div>
+        <div class="platform-values"><strong>Values:</strong> Academic credentials, honorificSuffix (PhD, CPA), alumniOf, institutional affiliations in author schema.</div>
+        <div class="platform-status-text"><strong>Your gaps:</strong> No author schema with credentials. No honorificSuffix. No alumniOf. ChatGPT can't verify expertise on any of your pages.</div>
+        <div class="platform-fix"><strong>Quick fix</strong>Add author bio with your candle-making experience and any industry credentials. Nora will add Person schema once your profile is set up.</div>
+      </div>
+      <div class="platform-card">
+        <div class="platform-card-header"><div class="platform-name">Perplexity</div><span class="platform-status status-med">🟡 Medium visibility</span></div>
+        <div class="platform-values"><strong>Values:</strong> Freshness + credentials combination. Recent dateModified combined with author credentials is their top signal.</div>
+        <div class="platform-status-text"><strong>Your status:</strong> 1 blog post being cited — "are soy candles better than paraffin" (your most recently updated content). 6 other pages not appearing.</div>
+        <div class="platform-fix"><strong>Quick fix</strong>Add dateModified to 6 stale pages and update each with one new statistic. Nora has the list ready.</div>
+      </div>
+      <div class="platform-card">
+        <div class="platform-card-header"><div class="platform-name">Gemini</div><span class="platform-status status-med">🟡 Medium visibility</span></div>
+        <div class="platform-values"><strong>Values:</strong> Google ecosystem signals — Search Console indexing, Knowledge Graph, Organization sameAs to Google Business Profile.</div>
+        <div class="platform-status-text"><strong>Your status:</strong> Organization schema present but missing sameAs to your Google Business Profile. This is the gap between medium and high visibility.</div>
+        <div class="platform-fix"><strong>Quick fix</strong>Add sameAs link to your Google Business Profile in Organization schema. Sam can apply in under 5 minutes.</div>
+      </div>
+      <div class="platform-card">
+        <div class="platform-card-header"><div class="platform-name">Claude</div><span class="platform-status status-high">🟢 Good visibility</span></div>
+        <div class="platform-values"><strong>Values:</strong> Methodology transparency, reasoning clarity, named sources with inline citations.</div>
+        <div class="platform-status-text"><strong>Your status:</strong> Your soy vs paraffin blog post cites 2 named sources with explanation — this is why it gets cited. Other pages have no inline citations.</div>
+        <div class="platform-fix"><strong>Quick fix</strong>Add "according to [source]" citations to your 3 most-visited product pages. Nora has drafted these.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- robots.txt -->
+  <div class="section">
+    <div class="section-title">robots.txt — bot access audit</div>
+    <div class="section-sub">Two types of AI bots exist: training bots (train the models) and citation bots (cite your content in answers). Block training bots. Allow citation bots.</div>
+    <table class="robots-table">
+      <thead><tr><th>Bot</th><th>Type</th><th>Status</th><th>Correct action</th></tr></thead>
+      <tbody>
+        <tr><td><div class="bot-name">GPTBot</div></td><td><div class="bot-type">Training bot · OpenAI</div></td><td><span class="badge-blocked">✅ BLOCKED</span></td><td style="font-size:12px;color:#6b7280;">Correct — trains GPT models</td></tr>
+        <tr style="background:#fff5f5;"><td><div class="bot-name">ChatGPT-User</div></td><td><div class="bot-type">Citation bot · OpenAI</div></td><td><span class="badge-missing">❌ NOT CONFIGURED</span></td><td style="font-size:12px;color:#991b1b;font-weight:600;">Needs ALLOW — surfaces content in ChatGPT answers</td></tr>
+        <tr style="background:#fff5f5;"><td><div class="bot-name">PerplexityBot</div></td><td><div class="bot-type">Citation bot · Perplexity</div></td><td><span class="badge-missing">❌ NOT CONFIGURED</span></td><td style="font-size:12px;color:#991b1b;font-weight:600;">Needs ALLOW — cites content in Perplexity answers</td></tr>
+        <tr style="background:#fff5f5;"><td><div class="bot-name">ClaudeBot</div></td><td><div class="bot-type">Citation bot · Anthropic</div></td><td><span class="badge-missing">❌ NOT CONFIGURED</span></td><td style="font-size:12px;color:#991b1b;font-weight:600;">Needs ALLOW — cites content in Claude answers</td></tr>
+        <tr><td><div class="bot-name">Googlebot</div></td><td><div class="bot-type">Search + citation · Google</div></td><td><span class="badge-allowed">✅ ALLOWED</span></td><td style="font-size:12px;color:#6b7280;">Correct — needed for Google Search and Gemini</td></tr>
+        <tr><td><div class="bot-name">CCBot</div></td><td><div class="bot-type">Training bot · Common Crawl</div></td><td><span class="badge-blocked">✅ BLOCKED</span></td><td style="font-size:12px;color:#6b7280;">Correct — trains models</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Fix ready to add to your robots.txt:</div>
+      <div class="code-block"><span class="code-comment"># Citation bots — allow these to cite your content in AI answers</span>
+<span class="code-key">User-agent:</span> <span class="code-val">ChatGPT-User</span>
+<span class="code-key">Allow:</span> <span class="code-val">/</span>
+
+<span class="code-key">User-agent:</span> <span class="code-val">PerplexityBot</span>
+<span class="code-key">Allow:</span> <span class="code-val">/</span>
+
+<span class="code-key">User-agent:</span> <span class="code-val">ClaudeBot</span>
+<span class="code-key">Allow:</span> <span class="code-val">/</span></div>
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn btn-green">✓ Apply to robots.txt</button>
+        <button class="btn btn-secondary">Copy code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- llms.txt -->
+  <div class="section">
+    <div class="section-title">llms.txt — generated for your store</div>
+    <div class="section-sub">An llms.txt file tells AI engines exactly what your store sells and which pages matter. 82% of AI-cited stores have structured data like this. It's the AI equivalent of your sitemap.</div>
+    <div class="code-block"><span class="code-comment"># Lumière Candles</span>
+<span class="code-val">> Handmade soy wax candles made in small batches. Phthalate-free fragrance, sustainably sourced ingredients. Shipping to US and UK.</span>
+
+<span class="code-comment">## Products</span>
+- [Lavender Dreams Soy Candle](/products/lavender-dreams): Our best-selling lavender and chamomile blend. 50-hour burn time. 4.9 stars from 127 reviews.
+- [Candle Gift Set — The Wellness Edit](/products/wellness-gift-set): Curated set of 3 candles for gifting. Most popular for Mother's Day and birthdays.
+- [Gift Candles Collection](/collections/gift-candles): Full range of candles suitable for gifting occasions.
+
+<span class="code-comment">## Content</span>
+- [Are soy candles better for your health?](/blogs/are-soy-candles-better-for-health): Compares soy vs paraffin with EPA research citations.
+- [How to make soy candles last longer](/blogs/make-candles-last-longer): Care guide with burn time data.
+
+<span class="code-comment">## About</span>
+Founded in 2019. All candles hand-poured in London. Members of the Sustainable Candle Makers Association.</div>
+    <div style="margin-top:12px;">
+      <button class="btn btn-green">✓ Publish llms.txt to your store</button>
+    </div>
+  </div>
+
+  <!-- Princeton Fixes -->
+  <div class="section">
+    <div class="section-title">3 content fixes with the biggest citation impact</div>
+    <div class="section-sub">Princeton GEO research (KDD 2024) identified techniques that increase AI citation probability by 30–40%. Nora found these specific opportunities on your store.</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+
+      <div class="princeton-fix">
+        <div class="princeton-fix-header"><div class="fix-number">1</div><div class="fix-title">Statistics addition</div><div class="fix-lift">+25.9% citation lift</div></div>
+        <div class="fix-page">Page: Homepage hero section</div>
+        <div class="fix-before"><div class="fix-before-label">Before</div><div class="fix-text">"Soy candles are better for your home and your health."</div></div>
+        <div class="fix-after"><div class="fix-after-label">After</div><div class="fix-text">"Soy candles produce 90% less soot than paraffin candles (South Carolina State University, 2009) — and burn 30–40% longer for the same size candle."</div></div>
+        <div class="fix-why">Why it works: AI engines cite pages with specific, sourced statistics. Vague claims get skipped entirely.</div>
+      </div>
+
+      <div class="princeton-fix">
+        <div class="princeton-fix-header"><div class="fix-number">2</div><div class="fix-title">Citation addition</div><div class="fix-lift">+24.7% citation lift</div></div>
+        <div class="fix-page">Page: "About our candles" section</div>
+        <div class="fix-before"><div class="fix-before-label">Before</div><div class="fix-text">"We only use the finest ingredients in our candles."</div></div>
+        <div class="fix-after"><div class="fix-after-label">After</div><div class="fix-text">"Every candle uses Certified Kosher soy wax from US-grown soybeans and phthalate-free fragrance oils that meet the IFRA safety standards for home use."</div></div>
+        <div class="fix-why">Why it works: Named standards and certifications give AI engines something verifiable to reference.</div>
+      </div>
+
+      <div class="princeton-fix">
+        <div class="princeton-fix-header"><div class="fix-number">3</div><div class="fix-title">Quotation addition</div><div class="fix-lift">+21.3% citation lift</div></div>
+        <div class="fix-page">Page: Product page body</div>
+        <div class="fix-before"><div class="fix-before-label">Before</div><div class="fix-text">"Customers love our candles for gifting."</div></div>
+        <div class="fix-after"><div class="fix-after-label">After</div><div class="fix-text">"I've bought these for every birthday gift for the last two years. Everyone always asks where they're from." — Sarah M., verified buyer, March 2026</div></div>
+        <div class="fix-why">Why it works: Named quotes from real people with identifiers increase trust signals that AI citation algorithms weight heavily.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AGENTIC STOREFRONT READINESS (Improvement #2) -->
+  <div class="section">
+    <div class="section-title">Agentic Storefront readiness</div>
+    <div class="section-sub">Shopify Winter 2026 activated Agentic Storefronts — AI agents can now browse, compare, and buy directly on behalf of shoppers. Nora checks if your store is ready to sell in that environment.</div>
+
+    <div class="agentic-alert">
+      <div class="aa-icon">⚡</div>
+      <div class="aa-body">
+        <strong>This is live now, not coming soon.</strong>
+        Shopify activated Agentic Storefronts in January 2026. AI agents (shopping assistants in ChatGPT, Perplexity, and Google) can already browse your product catalog and initiate purchases. Your current readiness score: <strong>3 of 6 requirements met.</strong>
+      </div>
+    </div>
+
+    <div class="agentic-readiness-grid">
+      <div class="agentic-check pass">
+        <div class="ac-header">
+          <div class="ac-status">✅</div>
+          <div class="ac-title">Structured product data</div>
+        </div>
+        <div class="ac-desc">Your Product schema includes name, price, availability, and image. AI agents can read your catalog correctly.</div>
+      </div>
+      <div class="agentic-check pass">
+        <div class="ac-header">
+          <div class="ac-status">✅</div>
+          <div class="ac-title">Machine-readable pricing</div>
+        </div>
+        <div class="ac-desc">Price and currency are marked up in JSON-LD format. Shopping agents can compare prices across stores.</div>
+      </div>
+      <div class="agentic-check pass">
+        <div class="ac-header">
+          <div class="ac-status">✅</div>
+          <div class="ac-title">Cart & checkout API accessible</div>
+        </div>
+        <div class="ac-desc">Shopify's storefront API is enabled. AI agents can add to cart and initiate checkout on behalf of shoppers.</div>
+      </div>
+      <div class="agentic-check fail">
+        <div class="ac-header">
+          <div class="ac-status">❌</div>
+          <div class="ac-title">AI agent authentication</div>
+        </div>
+        <div class="ac-desc">Shopping agents need a clear handshake protocol to verify they're acting for a real buyer. Your store isn't configured for this yet. <strong>Nora has a fix ready.</strong></div>
+      </div>
+      <div class="agentic-check fail">
+        <div class="ac-header">
+          <div class="ac-status">❌</div>
+          <div class="ac-title">Return policy in machine-readable format</div>
+        </div>
+        <div class="ac-desc">AI agents check return policies before recommending a purchase. Yours is on a text page — not structured for agent consumption. <strong>Sam can add this in 10 minutes.</strong></div>
+      </div>
+      <div class="agentic-check warn">
+        <div class="ac-header">
+          <div class="ac-status">⚠️</div>
+          <div class="ac-title">Inventory signal freshness</div>
+        </div>
+        <div class="ac-desc">Your availability schema updates every 24 hours. Agents prefer real-time signals. Upgrade to live inventory sync recommended before peak season.</div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 20px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;color:#374151;"><strong>3 fixes queued for Sam</strong> — agent auth config, return policy schema, inventory sync upgrade</div>
+      <button class="btn btn-green" style="white-space:nowrap;">Send all to Sam →</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Scan history</div>
+    <div class="scan-history">
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 23, 2026</div><div class="scan-hist-findings">Score: 52/100 · robots.txt gaps found · llms.txt generated · 3 Princeton fixes drafted · Agentic Storefront: 3/6</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 16, 2026</div><div class="scan-hist-findings">Score: 47/100 · 2 Princeton fixes applied · Perplexity citation earned</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 9, 2026</div><div class="scan-hist-findings">Score: 41/100 · Organization schema added · First AI citation detected</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="cta-row">
+      <button class="btn btn-green">✓ Apply all Nora's fixes</button>
+      <button class="btn btn-secondary">Download AEO report</button>
+      <button class="btn btn-scan">⟳ Run scan now</button>
+    </div>
+  </div>
+
+</div>
+<!-- /page-nora -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: ALEX -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-alex" class="page">
+
+  <div class="agent-header">
+    <div class="agent-header-avatar color-seo">📊</div>
+    <div class="agent-header-meta">
+      <h2>Alex</h2>
+      <div class="agent-role-tag">SEO Expert · Technical SEO &amp; Rankings</div>
+      <div class="agent-tagline">Alex runs a full technical audit every scan — Core Web Vitals, schema coverage, meta quality, star ratings, and entity clarity. Every issue comes with a ready-to-apply fix.</div>
+    </div>
+    <div class="agent-header-actions">
+      <button class="btn btn-scan">⟳ Run scan now</button>
+      <button class="btn btn-green">✓ Apply all (5)</button>
+    </div>
+  </div>
+
+  <div class="scan-bar">
+    <div class="scan-status"><div class="scan-dot blue"></div> Scanning now</div>
+    <div class="scan-meta">
+      <span>Started: 4 hours ago</span>
+      <span>Pages scanned: 38 / 47</span>
+    </div>
+    <div class="scan-findings">5 issues from last scan pending</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Setup</div>
+    <div class="setup-steps">
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta"><div class="step-title">Connect your store</div><div class="step-desc">47 pages crawled · sitemap.xml confirmed</div></div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta"><div class="step-title">Set priority pages</div><div class="step-desc">12 product pages + 4 collection pages + blog flagged for schema priority</div></div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step pending-step">
+        <div class="step-icon pending-icon">!</div>
+        <div class="step-meta"><div class="step-title">Connect Google Search Console</div><div class="step-desc">Required for measured Core Web Vitals. Currently using heuristic estimates.</div></div>
+        <span class="step-badge badge-pending">Action needed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-scores -->
+  <div class="section">
+    <div class="section-title">Current scores</div>
+    <div class="subscore-grid">
+      <div class="subscore-box">
+        <div class="subscore-number" style="color:#065f46">92</div>
+        <div class="subscore-label">Page Speed</div>
+        <div class="subscore-sub">Mobile · /100</div>
+      </div>
+      <div class="subscore-box">
+        <div class="subscore-number" style="color:#92400e">61</div>
+        <div class="subscore-label">Schema Coverage</div>
+        <div class="subscore-sub">% of pages with schema</div>
+      </div>
+      <div class="subscore-box">
+        <div class="subscore-number" style="color:#065f46">88</div>
+        <div class="subscore-label">Meta Title Quality</div>
+        <div class="subscore-sub">% within limits + keywords</div>
+      </div>
+      <div class="subscore-box">
+        <div class="subscore-number" style="color:#991b1b">48</div>
+        <div class="subscore-label">Star Ratings</div>
+        <div class="subscore-sub">% of products with schema</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technical Checker -->
+  <div class="section">
+    <div class="section-title">Technical foundation — full check</div>
+    <div class="section-sub">Alex runs a complete technical check every scan. These basics need to work before anything else matters.</div>
+
+    <div class="cwv-grid">
+      <div class="cwv-box">
+        <div class="cwv-metric">1.8s</div>
+        <div class="cwv-name">LCP</div>
+        <div class="cwv-threshold">Threshold: under 2.5s</div>
+        <div class="cwv-status">✅ Good</div>
+      </div>
+      <div class="cwv-box">
+        <div class="cwv-metric">89ms</div>
+        <div class="cwv-name">INP</div>
+        <div class="cwv-threshold">Threshold: under 200ms</div>
+        <div class="cwv-status">✅ Good</div>
+      </div>
+      <div class="cwv-box">
+        <div class="cwv-metric">0.04</div>
+        <div class="cwv-name">CLS</div>
+        <div class="cwv-threshold">Threshold: under 0.1</div>
+        <div class="cwv-status">✅ Good</div>
+      </div>
+    </div>
+
+    <div class="tech-list">
+      <div class="tech-row">
+        <div class="tech-icon">🔒</div>
+        <div class="tech-meta"><div class="tech-name">SSL Certificate</div><div class="tech-desc">Valid · expires March 2027</div></div>
+        <span class="tech-badge tech-ok">✅ Valid</span>
+      </div>
+      <div class="tech-row">
+        <div class="tech-icon">🗺️</div>
+        <div class="tech-meta"><div class="tech-name">Sitemap</div><div class="tech-desc">Found at /sitemap.xml · 247 URLs indexed</div></div>
+        <span class="tech-badge tech-ok">✅ Found</span>
+      </div>
+      <div class="tech-row">
+        <div class="tech-icon">↩️</div>
+        <div class="tech-meta"><div class="tech-name">Redirects</div><div class="tech-desc">No broken redirect chains detected</div></div>
+        <span class="tech-badge tech-ok">✅ Clean</span>
+      </div>
+      <div class="tech-row warn-row">
+        <div class="tech-icon">⚠️</div>
+        <div class="tech-meta"><div class="tech-name">HSTS Security Header</div><div class="tech-desc">Missing — recommended for trust signals and browser security</div></div>
+        <span class="tech-badge tech-warn">⚠️ Missing</span>
+      </div>
+      <div class="tech-row">
+        <div class="tech-icon">📱</div>
+        <div class="tech-meta"><div class="tech-name">Mobile Usability</div><div class="tech-desc">No issues detected on 47 tested pages</div></div>
+        <span class="tech-badge tech-ok">✅ Good</span>
+      </div>
+      <div class="tech-row warn-row">
+        <div class="tech-icon">⚠️</div>
+        <div class="tech-meta"><div class="tech-name">Canonical Tags</div><div class="tech-desc">3 pages missing canonical tags — risk of duplicate content signals</div></div>
+        <span class="tech-badge tech-warn">⚠️ 3 missing</span>
+      </div>
+      <div class="tech-row">
+        <div class="tech-icon">🤖</div>
+        <div class="tech-meta"><div class="tech-name">Robots.txt</div><div class="tech-desc">Valid · Googlebot allowed · see Nora for AI bot config</div></div>
+        <span class="tech-badge tech-ok">✅ Valid</span>
+      </div>
+    </div>
+    <div class="inline-note" style="margin-top:10px;">Core Web Vitals data above is heuristic. Connect Google Search Console for real measured values.</div>
+  </div>
+
+  <!-- JSON-LD blocks -->
+  <div class="section">
+    <div class="section-title">Schema fixes — ready to copy and apply</div>
+    <div class="section-sub">Sam will apply these automatically once you approve. Or copy the code yourself if you prefer.</div>
+
+    <div style="margin-bottom:20px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Block 1 — aggregateRating (highest impact · star ratings in Google)</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">This schema tells Google your product has reviews and star ratings. Without it, your 4.9 stars are invisible in search results. This is the #1 fix for your store right now.</div>
+      <div class="code-block">{
+  <span class="code-key">"@context"</span>: <span class="code-val">"https://schema.org/"</span>,
+  <span class="code-key">"@type"</span>: <span class="code-val">"Product"</span>,
+  <span class="code-key">"name"</span>: <span class="code-val">"Lavender Dreams Soy Candle"</span>,
+  <span class="code-key">"aggregateRating"</span>: {
+    <span class="code-key">"@type"</span>: <span class="code-val">"AggregateRating"</span>,
+    <span class="code-key">"ratingValue"</span>: <span class="code-val">"4.9"</span>,
+    <span class="code-key">"reviewCount"</span>: <span class="code-val">"127"</span>,
+    <span class="code-key">"bestRating"</span>: <span class="code-val">"5"</span>,
+    <span class="code-key">"worstRating"</span>: <span class="code-val">"1"</span>
+  }
+}</div>
+      <div class="inline-note">Alex will generate this for all 12 affected products if you approve. Sam applies them automatically.</div>
+    </div>
+
+    <div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Block 2 — FAQPage schema (product page)</div>
+      <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">FAQPage schema makes your Q&amp;A sections appear directly in Google and get cited by AI engines.</div>
+      <div class="code-block">{
+  <span class="code-key">"@context"</span>: <span class="code-val">"https://schema.org"</span>,
+  <span class="code-key">"@type"</span>: <span class="code-val">"FAQPage"</span>,
+  <span class="code-key">"mainEntity"</span>: [{
+    <span class="code-key">"@type"</span>: <span class="code-val">"Question"</span>,
+    <span class="code-key">"name"</span>: <span class="code-val">"How long does the Lavender Dreams candle burn?"</span>,
+    <span class="code-key">"acceptedAnswer"</span>: {
+      <span class="code-key">"@type"</span>: <span class="code-val">"Answer"</span>,
+      <span class="code-key">"text"</span>: <span class="code-val">"The Lavender Dreams 8oz soy candle has a burn time of 45–50 hours when trimmed to 5mm before each use."</span>
+    }
+  },{
+    <span class="code-key">"@type"</span>: <span class="code-val">"Question"</span>,
+    <span class="code-key">"name"</span>: <span class="code-val">"Is this candle safe for pets?"</span>,
+    <span class="code-key">"acceptedAnswer"</span>: {
+      <span class="code-key">"@type"</span>: <span class="code-val">"Answer"</span>,
+      <span class="code-key">"text"</span>: <span class="code-val">"Our candles use phthalate-free fragrance oils and natural soy wax. We recommend ventilating the room when burning any candle around pets, especially cats and birds."</span>
+    }
+  }]
+}</div>
+    </div>
+  </div>
+
+  <!-- Entity clarity -->
+  <div class="section">
+    <div class="section-title">Vague claims audit</div>
+    <div class="section-sub">AI engines skip vague, unattributed claims. Alex found these on your store this week.</div>
+
+    <div class="vague-claim">
+      <div class="vc-page">Homepage</div>
+      <div class="vc-before"><div class="vc-label red">Vague claim detected</div><div class="vc-text">"Many experts recommend soy candles for people with sensitivities."</div></div>
+      <div class="vc-arrow">↓</div>
+      <div class="vc-after"><div class="vc-label green">Specific fix</div><div class="vc-text">"According to the American Lung Association, burning paraffin candles can release benzene and toluene — two chemicals also found in car exhaust. Soy candles produce significantly lower levels of both."</div></div>
+    </div>
+
+    <div class="vague-claim">
+      <div class="vc-page">Product page — Lavender Dreams</div>
+      <div class="vc-before"><div class="vc-label red">Vague claim detected</div><div class="vc-text">"Our candles are made with the finest ingredients."</div></div>
+      <div class="vc-arrow">↓</div>
+      <div class="vc-after"><div class="vc-label green">Specific fix</div><div class="vc-text">"We use Certified Kosher soy wax from US-grown soybeans and IFRA-compliant fragrance oils. Every batch is tested for wick stability before it ships."</div></div>
+    </div>
+
+    <div class="vague-claim">
+      <div class="vc-page">Gift Candles collection page</div>
+      <div class="vc-before"><div class="vc-label red">Vague claim detected</div><div class="vc-text">"Customers love gifting our candles."</div></div>
+      <div class="vc-arrow">↓</div>
+      <div class="vc-after"><div class="vc-label green">Specific fix</div><div class="vc-text">"I've ordered the gift set 4 times this year. It's my go-to for every occasion." — Emma K., verified buyer, January 2026</div></div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Named entities found on your store — these are good, keep them:</div>
+      <div>
+        <span class="entity-tag">✅ South Carolina State University</span>
+        <span class="entity-tag">✅ EPA</span>
+        <span class="entity-tag">✅ IFRA standards</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Issues table -->
+  <div class="section">
+    <div class="section-title">All open issues — prioritised</div>
+    <table class="issues-table">
+      <thead><tr><th>Issue</th><th>Priority</th><th>Impact</th><th>Effort</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>aggregateRating schema missing — 12 products</td><td><span style="color:#991b1b;font-weight:700;">High</span></td><td>Star ratings in Google</td><td>Low — Sam applies</td><td><span class="badge-needs">Pending approval</span></td></tr>
+        <tr><td>FAQPage schema — Lavender Dreams + 2 more</td><td><span style="color:#991b1b;font-weight:700;">High</span></td><td>FAQ in Google + AI citation</td><td>Low — Sam applies</td><td><span class="badge-needs">Pending approval</span></td></tr>
+        <tr><td>3 vague claims → specific language</td><td><span style="color:#92400e;font-weight:700;">Medium</span></td><td>AI citation probability</td><td>Low — copy/paste</td><td><span class="badge-needs">Pending approval</span></td></tr>
+        <tr><td>3 pages missing canonical tags</td><td><span style="color:#92400e;font-weight:700;">Medium</span></td><td>Duplicate content risk</td><td>Low — Sam applies</td><td><span class="badge-needs">Pending approval</span></td></tr>
+        <tr><td>HSTS header missing</td><td><span style="color:#6b7280;">Low</span></td><td>Trust signals</td><td>Medium — Sam + hosting</td><td><span style="background:#f3f4f6;color:#6b7280;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;">Backlog</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Scan history</div>
+    <div class="scan-history">
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 25, 2026</div><div class="scan-hist-findings">Scanning now · 38 / 47 pages complete</div><span class="scan-hist-badge" style="background:#dbeafe;color:#1e40af">In progress</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 18, 2026</div><div class="scan-hist-findings">7 issues found · 3 applied by Sam · Page speed 89 → 92</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 11, 2026</div><div class="scan-hist-findings">5 issues found · 2 applied · Product schema added to 6 pages</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 4, 2026</div><div class="scan-hist-findings">9 issues found · 5 applied · CLS improved 0.11 → 0.04</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Completed</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="cta-row">
+      <button class="btn btn-green">✓ Apply all approved changes</button>
+      <button class="btn btn-secondary">Download SEO report</button>
+      <button class="btn btn-scan">⟳ Run scan now</button>
+    </div>
+  </div>
+
+</div>
+<!-- /page-alex -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: MIA -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-mia" class="page">
+
+  <div class="agent-header">
+    <div class="agent-header-avatar color-content">✍️</div>
+    <div class="agent-header-meta">
+      <h2>Mia</h2>
+      <div class="agent-role-tag">Blog Writer · SEO Content &amp; AI Citation</div>
+      <div class="agent-tagline">Mia researches, writes, and structures blog posts designed to rank in Google and get cited in AI answers. Every post is scored for EEAT, framework fit, and platform citation likelihood before it reaches you.</div>
+    </div>
+    <div class="agent-header-actions">
+      <button class="btn btn-scan">⟳ Run scan now</button>
+      <button class="btn btn-green">✓ Publish all (2)</button>
+    </div>
+  </div>
+
+  <div class="scan-bar">
+    <div class="scan-status"><div class="scan-dot green"></div> Ready</div>
+    <div class="scan-meta">
+      <span>Last run: 2 days ago</span>
+      <span>2 posts ready to publish</span>
+    </div>
+    <div class="scan-findings">3 AI citations earned this month</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Setup</div>
+    <div class="setup-steps">
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta"><div class="step-title">Connect your store blog</div><div class="step-desc">Shopify blog connected · 4 existing posts found</div></div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step done">
+        <div class="step-icon done">✓</div>
+        <div class="step-meta"><div class="step-title">Set content pillars</div><div class="step-desc">Pillars: soy candle benefits, candle gifting, candle care, non-toxic home</div></div>
+        <span class="step-badge badge-done">Done</span>
+      </div>
+      <div class="setup-step pending-step">
+        <div class="step-icon pending-icon">!</div>
+        <div class="step-meta"><div class="step-title">Add author profile</div><div class="step-desc">Your name, bio, and credentials needed to add author schema to every post — the #1 citation fix.</div></div>
+        <span class="step-badge badge-pending">Action needed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Author signals -->
+  <div class="section">
+    <div class="section-title">Author signals — your EEAT gap</div>
+    <div class="section-sub">82% of AI-cited pages include structured data. 40% more citations go to pages with visible author credentials. This is the single biggest fix for Mia's posts right now.</div>
+
+    <div class="auth-checklist">
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> Author name visible on page</div>
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> Author bio section ("Written by", "About the author")</div>
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> Credentials visible in bio</div>
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> Person schema in JSON-LD with <code>name</code></div>
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> Person schema has <code>sameAs</code> (LinkedIn URL)</div>
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> Person schema has <code>knowsAbout</code></div>
+      <div class="auth-check-item missing"><span class="auth-check-icon">❌</span> <code>rel="author"</code> link on post pages</div>
+      <div class="auth-check-item present"><span class="auth-check-icon">✅</span> datePublished in Article schema</div>
+      <div class="auth-check-item present"><span class="auth-check-icon">✅</span> dateModified in Article schema</div>
+      <div class="auth-check-item present"><span class="auth-check-icon">✅</span> Publisher (Organization schema)</div>
+    </div>
+
+    <div style="background:#f0fdf4;border:1px solid #a7f3d0;border-radius:9px;padding:14px;margin-top:14px;">
+      <div style="font-size:13px;font-weight:600;color:#065f46;margin-bottom:6px;">All 7 missing items can be fixed in one setup step.</div>
+      <div style="font-size:12px;color:#374151;margin-bottom:12px;">Add your author profile once — Mia applies it to every post automatically. This alone is estimated to push your composite AEO score from 52 → 68+.</div>
+      <button class="btn btn-green">Add author profile →</button>
+    </div>
+  </div>
+
+  <!-- Posts -->
+  <div class="section">
+    <div class="section-title">Posts ready to publish</div>
+
+    <!-- Post 1 -->
+    <div class="blog-post-card">
+      <div class="blog-post-header">
+        <div class="blog-post-title">"Are soy candles better for your health?"</div>
+        <div class="blog-badges">
+          <span class="blog-badge badge-blue">2,900 searches/mo</span>
+          <span class="blog-badge badge-green">Low competition</span>
+          <span class="blog-badge badge-purple">EEAT 84/100</span>
+          <span class="blog-badge badge-grey">1,420 words</span>
+        </div>
+        <span class="framework-badge">📐 PAS framework — Problem (paraffin risks) → Agitate (EPA data) → Solution (soy + your products)</span>
+      </div>
+      <div class="blog-post-body">
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;">EEAT score breakdown</div>
+        <div class="eeat-split">
+          <div class="eeat-half">
+            <div class="eeat-half-title">Evidence Density <span style="font-size:10px;color:#9ca3af;font-weight:400;">(60% of Authority)</span></div>
+            <div class="eeat-score-big" style="color:#065f46">71<span style="font-size:14px;font-weight:400;color:#9ca3af">/100</span></div>
+            <div class="eeat-check"><span class="ck">✅</span> 3 named sources (SC State Uni, EPA, IFRA)</div>
+            <div class="eeat-check"><span class="ck">✅</span> 4 specific statistics with attribution</div>
+            <div class="eeat-check"><span class="ck">⚠️</span> 0 expert quotes (adding one → 85+)</div>
+          </div>
+          <div class="eeat-half">
+            <div class="eeat-half-title">E-E-A-T Signals <span style="font-size:10px;color:#9ca3af;font-weight:400;">(40% of Authority)</span></div>
+            <div class="eeat-score-big" style="color:#991b1b">28<span style="font-size:14px;font-weight:400;color:#9ca3af">/100</span></div>
+            <div class="eeat-check"><span class="ck">❌</span> No author name on page</div>
+            <div class="eeat-check"><span class="ck">❌</span> No author bio</div>
+            <div class="eeat-check"><span class="ck">❌</span> No Person schema</div>
+            <div class="eeat-check"><span class="ck">✅</span> datePublished present</div>
+            <div class="eeat-check"><span class="ck">✅</span> Organization schema present</div>
+          </div>
+        </div>
+        <div class="eeat-overall">
+          <div>
+            <div class="eeat-overall-num" style="color:#92400e">53<span style="font-size:14px;font-weight:400;color:#9ca3af">/100</span></div>
+            <div class="eeat-overall-label">Overall Authority score</div>
+          </div>
+          <div style="flex:1;padding-left:12px;border-left:1px solid #e5e7eb;">
+            <div class="eeat-overall-note">Would jump to 78+ with author profile added</div>
+            <div style="font-size:11px;color:#6b7280;margin-top:2px;">Author signals account for 40% of the authority calculation</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Platform citation likelihood</div>
+        <div class="citation-platform-wrap">
+          <div class="citation-platform-card"><div class="citation-platform-name">Perplexity</div><span class="citation-likelihood cite-med">🟡 Medium</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Fresh + stats, missing author</div></div>
+          <div class="citation-platform-card"><div class="citation-platform-name">ChatGPT</div><span class="citation-likelihood cite-low">🔴 Low</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Missing honorificSuffix, credentials</div></div>
+          <div class="citation-platform-card"><div class="citation-platform-name">Google AI</div><span class="citation-likelihood cite-med">🟡 Medium</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Good schema, missing Person sameAs</div></div>
+          <div class="citation-platform-card"><div class="citation-platform-name">Claude</div><span class="citation-likelihood cite-high">🟢 High</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Named sources + clear methodology</div></div>
+        </div>
+
+        <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">FAQ preview (3 of 5)</div>
+          <div style="font-size:12px;color:#374151;margin-bottom:4px;"><strong>Q:</strong> Are soy candles actually better than paraffin candles?</div>
+          <div style="font-size:12px;color:#6b7280;margin-bottom:8px;padding-left:12px;">A: Soy candles produce approximately 90% less soot than paraffin candles (South Carolina State University, 2009) and burn 30–40% longer at the same price point.</div>
+          <div style="font-size:12px;color:#374151;margin-bottom:4px;"><strong>Q:</strong> Are soy candles safer for people with asthma or allergies?</div>
+          <div style="font-size:12px;color:#6b7280;padding-left:12px;">A: Soy candles produce lower levels of VOCs (volatile organic compounds) than paraffin. If you have respiratory sensitivities, choose candles with phthalate-free fragrance oils and cotton wicks.</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-approve" style="padding:7px 16px;font-size:13px;">✓ Approve &amp; publish</button>
+          <button class="btn-dismiss" style="padding:7px 14px;font-size:13px;">Edit</button>
+          <span style="font-size:11px;color:#9ca3af;margin-left:4px;">Sam will schedule for Thursday 9am</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post 2 -->
+    <div class="blog-post-card">
+      <div class="blog-post-header">
+        <div class="blog-post-title">"10 candle gift ideas for people who say they don't want anything"</div>
+        <div class="blog-badges">
+          <span class="blog-badge badge-blue">4,400 searches/mo</span>
+          <span class="blog-badge badge-yellow">Medium competition</span>
+          <span class="blog-badge badge-purple">EEAT 79/100</span>
+          <span class="blog-badge badge-grey">1,180 words</span>
+        </div>
+        <span class="framework-badge">📐 AIDA framework — Attention (gift problem) → Interest (curated list) → Desire (product links) → Action (shop now)</span>
+      </div>
+      <div class="blog-post-body">
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;">EEAT score breakdown</div>
+        <div class="eeat-split">
+          <div class="eeat-half">
+            <div class="eeat-half-title">Evidence Density <span style="font-size:10px;color:#9ca3af;font-weight:400;">(60% of Authority)</span></div>
+            <div class="eeat-score-big" style="color:#92400e">58<span style="font-size:14px;font-weight:400;color:#9ca3af">/100</span></div>
+            <div class="eeat-check"><span class="ck">✅</span> 2 product review quotes included</div>
+            <div class="eeat-check"><span class="ck">⚠️</span> Gift guides harder to cite with stats</div>
+            <div class="eeat-check"><span class="ck">⚠️</span> No third-party named sources</div>
+          </div>
+          <div class="eeat-half">
+            <div class="eeat-half-title">E-E-A-T Signals <span style="font-size:10px;color:#9ca3af;font-weight:400;">(40% of Authority)</span></div>
+            <div class="eeat-score-big" style="color:#991b1b">28<span style="font-size:14px;font-weight:400;color:#9ca3af">/100</span></div>
+            <div class="eeat-check"><span class="ck">❌</span> No author name on page</div>
+            <div class="eeat-check"><span class="ck">❌</span> No author bio</div>
+            <div class="eeat-check"><span class="ck">✅</span> datePublished present</div>
+            <div class="eeat-check"><span class="ck">✅</span> Organization schema present</div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Platform citation likelihood</div>
+        <div class="citation-platform-wrap">
+          <div class="citation-platform-card"><div class="citation-platform-name">Perplexity</div><span class="citation-likelihood cite-med">🟡 Medium</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Good structure, seasonal</div></div>
+          <div class="citation-platform-card"><div class="citation-platform-name">ChatGPT</div><span class="citation-likelihood cite-low">🔴 Low</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">No credentials</div></div>
+          <div class="citation-platform-card"><div class="citation-platform-name">Google AI</div><span class="citation-likelihood cite-high">🟢 High</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Gift guides in AI shopping</div></div>
+          <div class="citation-platform-card"><div class="citation-platform-name">Claude</div><span class="citation-likelihood cite-med">🟡 Medium</span><div style="font-size:10px;color:#9ca3af;margin-top:4px;">Needs more product detail</div></div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+          <button class="btn-approve" style="padding:7px 16px;font-size:13px;">✓ Approve &amp; publish</button>
+          <button class="btn-dismiss" style="padding:7px 14px;font-size:13px;">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Publication history -->
+  <div class="section">
+    <div class="section-title">Publication history</div>
+    <div class="scan-history">
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 18, 2026</div><div class="scan-hist-findings">"How to make soy candles last longer" · 980/mo · Published · 1 Perplexity citation earned</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Published</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 11, 2026</div><div class="scan-hist-findings">"Soy vs paraffin candles: what's the difference?" · 1,600/mo · Published · 2 citations earned</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Published</span></div>
+      <div class="scan-hist-item"><div class="scan-hist-date">Mar 4, 2026</div><div class="scan-hist-findings">"Best candles for a relaxing bath" · 2,100/mo · Published · ranking position: #14</div><span class="scan-hist-badge" style="background:#d1fae5;color:#065f46">Published</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Also in Mia's scope — Product descriptions</div>
+    <div class="section-sub">Mia can also rewrite product descriptions using Princeton GEO techniques (statistics, named sources, concrete specificity) to increase AI citation probability by 30–40%. 12 of your products are flagged as priority rewrites. Coming in a future update.</div>
+  </div>
+
+  <div class="section">
+    <div class="cta-row">
+      <button class="btn btn-green">✓ Publish all approved posts</button>
+      <button class="btn btn-secondary">View content calendar</button>
+      <button class="btn btn-scan">Add author profile</button>
+    </div>
+  </div>
+
+</div>
+<!-- /page-mia -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: SAM -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-sam" class="page">
+
+  <div class="agent-header">
+    <div class="agent-header-avatar color-dev">🛠️</div>
+    <div class="agent-header-meta">
+      <h2>Sam</h2>
+      <div class="agent-role-tag">Developer · Shopify Code &amp; Implementation</div>
+      <div class="agent-tagline">Sam applies every approved fix — schema, robots.txt, llms.txt, canonical tags, meta descriptions. No code knowledge needed. Approve in the dashboard, Sam handles the rest.</div>
+    </div>
+    <div class="agent-header-actions">
+      <button class="btn btn-secondary">View changelog</button>
+      <button class="btn btn-green">✓ Apply all queued (4)</button>
+    </div>
+  </div>
+
+  <div class="scan-bar">
+    <div class="scan-status"><div class="scan-dot grey"></div> Idle</div>
+    <div class="scan-meta">
+      <span>4 changes queued</span>
+      <span>Last applied: 2 days ago</span>
+    </div>
+    <div class="scan-findings">7 changes applied this month</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Changes queued for next run</div>
+    <div class="section-sub">These are approved by you and ready for Sam to apply. They'll go live Thursday unless you change the schedule.</div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">⭐</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Add aggregateRating schema — 12 products</div>
+        <div class="sam-task-desc">Approved by you on Mar 23. Star ratings will appear in Google search results after next crawl (~48h).</div>
+      </div>
+      <span class="sam-task-status sam-queue">Queued</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">📋</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Add FAQPage schema — Lavender Dreams + 2 products</div>
+        <div class="sam-task-desc">Approved by you on Mar 23. FAQ sections will be eligible for Google rich results.</div>
+      </div>
+      <span class="sam-task-status sam-queue">Queued</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">🔗</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Add canonical tags — 3 pages</div>
+        <div class="sam-task-desc">Resolves duplicate content risk on /collections/all, /products?sort_by=price, and one pagination URL.</div>
+      </div>
+      <span class="sam-task-status sam-queue">Queued</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">🤖</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Add Organization sameAs (Google Business Profile) to schema</div>
+        <div class="sam-task-desc">Boosts Gemini visibility. Nora generated the schema update — Sam inserts into theme.liquid.</div>
+      </div>
+      <span class="sam-task-status sam-queue">Queued</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Pending your approval</div>
+    <div class="section-sub">These are ready but Sam is waiting for you to approve.</div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">📝</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">robots.txt — add citation bot rules (ChatGPT-User, PerplexityBot, ClaudeBot)</div>
+        <div class="sam-task-desc">Generated by Nora. Will allow citation bots to surface your content in AI answers.</div>
+      </div>
+      <span class="sam-task-status sam-ready">Ready to approve</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">📄</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Publish llms.txt to store root</div>
+        <div class="sam-task-desc">Generated by Nora. Adds AI context file at lumierecandles.com/llms.txt.</div>
+      </div>
+      <span class="sam-task-status sam-ready">Ready to approve</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Completed this month</div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">✅</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Added Product schema to 6 product pages</div>
+        <div class="sam-task-desc">Applied Mar 18. Alex confirmed all 6 pages now validate in Google's Rich Results Test.</div>
+      </div>
+      <span class="sam-task-status sam-done">Done</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">✅</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Optimised image lazy loading — 3 collection pages</div>
+        <div class="sam-task-desc">Applied Mar 18. CLS improved from 0.11 → 0.04. LCP improved from 2.4s → 1.8s.</div>
+      </div>
+      <span class="sam-task-status sam-done">Done</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">✅</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Updated meta descriptions — 4 product pages</div>
+        <div class="sam-task-desc">Applied Mar 11. New descriptions include keyword targets from Kai + delivery angle.</div>
+      </div>
+      <span class="sam-task-status sam-done">Done</span>
+    </div>
+
+    <div class="sam-task">
+      <div class="sam-task-icon">✅</div>
+      <div class="sam-task-meta">
+        <div class="sam-task-title">Added Organization schema to homepage</div>
+        <div class="sam-task-desc">Applied Mar 4. Includes name, url, description, logo. sameAs to be added this run.</div>
+      </div>
+      <span class="sam-task-status sam-done">Done</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">How Sam works</div>
+    <div class="cap-grid">
+      <div class="cap-card">
+        <div class="cap-icon">🔐</div>
+        <div class="cap-meta"><h4>Read-only by default</h4><p>Sam only writes to your store when you've approved a specific change. Nothing goes live without your sign-off.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">↩️</div>
+        <div class="cap-meta"><h4>Every change is reversible</h4><p>Sam keeps a diff of every change. One click to roll back any applied fix if something looks wrong.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">🧪</div>
+        <div class="cap-meta"><h4>Validates before applying</h4><p>Schema changes are tested in Google's Rich Results Test before being applied to your live store.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">📋</div>
+        <div class="cap-meta"><h4>Full changelog</h4><p>Every change logged with timestamp, file modified, and the agent that requested it.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">🔗</div>
+        <div class="cap-meta"><h4>Works with all agents</h4><p>Alex, Nora, Kai and Mia all send approved changes to Sam. One implementation layer for the whole team.</p></div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">⏱️</div>
+        <div class="cap-meta"><h4>Scheduled deploys</h4><p>By default, changes deploy Thursday mornings. You can change the schedule or trigger a manual deploy anytime.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="cta-row">
+      <button class="btn btn-green">✓ Apply all queued changes</button>
+      <button class="btn btn-secondary">View full changelog</button>
+      <button class="btn btn-secondary">Change deploy schedule</button>
+    </div>
+  </div>
+
+</div>
+<!-- /page-sam -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: VERA -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-vera" class="page">
+  <div class="agent-page-header">
+    <div class="agent-avatar-lg" style="background:#ddd6fe;">🛡️</div>
+    <div class="agent-header-info">
+      <div class="agent-header-name">Vera</div>
+      <div class="agent-header-role">Brand Guardian · AI Reputation Monitoring</div>
+      <div class="agent-header-tagline">Vera monitors what ChatGPT, Perplexity, Gemini, and Claude say about your brand every week. When she finds something wrong — incorrect prices, outdated information, competitor narratives — she alerts you, drafts correction content, and tracks whether the issue resolves after you publish a fix.</div>
+      <div class="agent-header-actions">
+        <button class="btn btn-scan">↺ Run scan now</button>
+        <button class="btn btn-green">✓ Review alerts</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scan-bar">
+    <div style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#111827;"><div class="scan-dot" style="width:7px;height:7px;border-radius:50%;background:#f59e0b;"></div> 2 issues found this week</div>
+    <span style="color:#d1d5db;">·</span><span style="font-size:12px;color:#6b7280;">Last scanned 1 day ago</span>
+    <span style="color:#d1d5db;">·</span><span style="font-size:12px;color:#6b7280;">Next scan in 6 days</span>
+    <span style="color:#d1d5db;">·</span><span style="font-size:12px;color:#6b7280;">Monitoring: 4 AI engines</span>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Brand audit — this week's findings</h2><p>Vera asked 18 brand-related prompts across 4 AI engines. Here's what she found.</p></div>
+
+    <div class="alert-card severity-high">
+      <div class="alert-top"><div class="severity-dot sev-high"></div><span class="alert-severity-badge badge-high">High severity</span><span class="engine-tag">ChatGPT</span></div>
+      <div class="alert-prompt"><strong>Prompt asked:</strong> "Tell me about Lumière Candles — are they a good brand?"</div>
+      <div class="alert-quote">"Lumière Candles is a UK-based candle brand. Their candles typically range from £8 to £15 and are available in most UK home stores."</div>
+      <div class="alert-problem"><strong>Problem:</strong> Pricing is wrong (your range is £18–£45). "Available in most UK home stores" is false — you're DTC only. This answer comes up every time someone asks ChatGPT about your brand before buying.</div>
+      <div class="alert-fix-label">Vera's proposed fix</div>
+      <div class="alert-fix">A branded FAQ page titled "About Lumière Candles" with schema markup containing your real price range, DTC status, and founding story. Once indexed, this becomes ChatGPT's primary source.</div>
+      <div style="display:flex;gap:10px;"><button class="btn btn-approve">✓ Create correction page</button><button class="btn btn-dismiss">Dismiss</button></div>
+    </div>
+
+    <div class="alert-card severity-medium">
+      <div class="alert-top"><div class="severity-dot sev-medium"></div><span class="alert-severity-badge badge-medium">Medium severity</span><span class="engine-tag">Perplexity</span></div>
+      <div class="alert-prompt"><strong>Prompt asked:</strong> "What do customers say about Lumière Candles?"</div>
+      <div class="alert-quote">"Lumière Candles has mixed reviews. Some customers praise the scent but several reviews mention the candles tunnelling and burning unevenly."</div>
+      <div class="alert-problem"><strong>Problem:</strong> This references a 2022 review thread about a discontinued product. Your current line has 4.9/5 on 127 reviews. The negative narrative is stale but still active.</div>
+      <div class="alert-fix-label">Vera's proposed fix</div>
+      <div class="alert-fix">A candle care page with schema explaining your wick trimming guide, plus FAQPage schema addressing tunnelling with your manufacturing improvements. Perplexity heavily weights freshness — a new authoritative page beats the old review thread.</div>
+      <div style="display:flex;gap:10px;"><button class="btn btn-approve">✓ Create response content</button><button class="btn btn-dismiss">Dismiss</button></div>
+    </div>
+
+    <div class="alert-card severity-positive">
+      <div class="alert-top"><div class="severity-dot sev-positive"></div><span class="alert-severity-badge badge-positive">Positive finding</span><span class="engine-tag">Claude</span></div>
+      <div class="alert-prompt"><strong>Prompt asked:</strong> "Are soy candles from Lumière Candles worth the price?"</div>
+      <div class="alert-quote">"Based on available information, Lumière Candles uses 100% soy wax with phthalate-free fragrance oils. Reviews indicate strong scent throw and burn time. The premium pricing reflects the sustainable sourcing and small-batch production."</div>
+      <div class="alert-problem">✅ <strong>Accurate and positive.</strong> Vera will monitor this response for drift.</div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Brand sentiment — last 4 weeks</h2><p>How AI engines talk about your brand over time, based on Vera's weekly prompt testing.</p></div>
+    <table class="sentiment-table">
+      <thead><tr><th>Week</th><th>Positive</th><th>Neutral</th><th>Negative</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600;">Mar 2</td><td><div class="sentiment-pills"><span class="pill pill-positive">3 positive</span></div></td><td><div class="sentiment-pills"><span class="pill pill-neutral">1 neutral</span></div></td><td><span style="color:#d1d5db;font-size:13px;">0</span></td><td style="font-size:12px;color:#6b7280;">Baseline established</td></tr>
+        <tr><td style="font-weight:600;">Mar 9</td><td><div class="sentiment-pills"><span class="pill pill-positive">3 positive</span></div></td><td><div class="sentiment-pills"><span class="pill pill-neutral">1 neutral</span></div></td><td><div class="sentiment-pills"><span class="pill pill-negative">1 negative</span></div></td><td style="font-size:12px;color:#6b7280;">ChatGPT pricing error appeared</td></tr>
+        <tr><td style="font-weight:600;">Mar 16</td><td><div class="sentiment-pills"><span class="pill pill-positive">2 positive</span></div></td><td><div class="sentiment-pills"><span class="pill pill-neutral">2 neutral</span></div></td><td><div class="sentiment-pills"><span class="pill pill-negative">1 negative</span></div></td><td style="font-size:12px;color:#6b7280;">Pricing error unresolved</td></tr>
+        <tr><td style="font-weight:600;">Mar 23</td><td><div class="sentiment-pills"><span class="pill pill-positive">3 positive</span></div></td><td><div class="sentiment-pills"><span class="pill pill-neutral">1 neutral</span></div></td><td><div class="sentiment-pills"><span class="pill pill-negative">2 negative</span></div></td><td style="font-size:12px;color:#6b7280;">Perplexity review issue appeared</td></tr>
+      </tbody>
+    </table>
+    <div class="trend-note">The ChatGPT pricing error appeared 3 weeks ago and hasn't resolved — it needs active correction content.</div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>When competitors appear in prompts about you</h2></div>
+    <div class="finding-card"><div class="finding-card-title"><span>⚠️</span> ChatGPT — Brand comparison</div><p>When shoppers ask ChatGPT "should I buy from Lumière Candles or CandleLux?" — CandleLux is described as "more widely known" despite you having higher ratings. Vera flagged this as a perception gap counter-content can address.</p></div>
+    <div class="finding-card"><div class="finding-card-title"><span>🔍</span> Perplexity — Category listing</div><p>Perplexity's answer to "best UK soy candle brands" includes CandleLux and The Soy Co but not Lumière Candles. Those brands have llms.txt files and you don't. Nora is already working on this.</p></div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>What Vera monitors every week</h2></div>
+    <div class="caps-grid">
+      <div class="cap-card"><div class="cap-card-icon">🔍</div><div class="cap-card-title">Brand mention audit</div><p>Tests 18+ brand-specific prompts across ChatGPT, Perplexity, Gemini, Claude every week</p></div>
+      <div class="cap-card"><div class="cap-card-icon">⚠️</div><div class="cap-card-title">Incorrect info alerts</div><p>Flags prices, product details, location, availability claims that don't match your store</p></div>
+      <div class="cap-card"><div class="cap-card-icon">📉</div><div class="cap-card-title">Sentiment tracking</div><p>Tracks whether AI engines describe your brand positively, neutrally, or negatively over time</p></div>
+      <div class="cap-card"><div class="cap-card-icon">✍️</div><div class="cap-card-title">Correction content drafting</div><p>Writes the specific page, FAQ, or schema that corrects the inaccurate AI answer</p></div>
+      <div class="cap-card"><div class="cap-card-icon">🏆</div><div class="cap-card-title">Competitor comparison monitoring</div><p>Alerts when competitors are described more favorably in prompts where you're both mentioned</p></div>
+      <div class="cap-card"><div class="cap-card-icon">📊</div><div class="cap-card-title">Resolution tracking</div><p>After you publish correction content, Vera tracks whether AI answers update — usually within 2–4 weeks</p></div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Scan history</h2></div>
+    <div class="nf-scan-history">
+      <div class="nf-scan-history-row"><div class="nf-scan-date">Mar 23</div><div class="nf-scan-desc">2 issues found (pricing error + stale review narrative). 0 resolved from last week.</div></div>
+      <div class="nf-scan-history-row"><div class="nf-scan-date">Mar 16</div><div class="nf-scan-desc">1 issue (ChatGPT pricing error first detected). 0 from prior week to resolve.</div></div>
+      <div class="nf-scan-history-row"><div class="nf-scan-date">Mar 9</div><div class="nf-scan-desc">0 issues found. All 4 engines showing accurate brand info.</div></div>
+      <div class="nf-scan-history-row"><div class="nf-scan-date">Mar 2</div><div class="nf-scan-desc">Baseline established. 18 prompts tested. Vera set up.</div></div>
+    </div>
+  </div>
+
+  <div class="section"><div class="cta-row"><button class="btn btn-green">✓ Create both correction pages</button><button class="btn btn-secondary">Review one by one</button></div></div>
+</div>
+<!-- /page-vera -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PAGE: PROMPT LAB -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="page-promptlab" class="page">
+  <div class="agent-page-header">
+    <div class="agent-avatar-lg" style="background:#ccfbf1;">🧪</div>
+    <div class="agent-header-info">
+      <div class="agent-header-name">Prompt Lab</div>
+      <div class="agent-header-role">AI Search Research · Prompt Discovery &amp; Tracking</div>
+      <div class="agent-header-tagline">Browse the prompts your customers are asking AI engines about your product category. See which ones your store appears in. Find the ones your competitors answer but you don't. Keyword research for the AI era.</div>
+      <div class="agent-header-actions"><button class="btn btn-scan">↺ Refresh data</button><button class="btn btn-secondary">Export prompt list</button></div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-value">247</div><div class="stat-label">Prompts tracked in your category</div></div>
+    <div class="stat-card"><div class="stat-value green">18</div><div class="stat-label">Prompts your store appears in</div></div>
+    <div class="stat-card"><div class="stat-value red">31</div><div class="stat-label">Gaps — competitors appear, you don't</div></div>
+    <div class="stat-card"><div class="stat-value blue" style="font-size:14px;padding-top:4px;">"best soy candles for sensitive skin"</div><div class="stat-label">Top opportunity · 2,100 asks/week</div></div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Prompts shoppers are asking AI about candles</h2><p>Green = your store appears. Red = competitor appears. Grey = nobody appears yet.</p></div>
+    <table class="prompt-table">
+      <thead><tr><th>Prompt</th><th>Weekly asks</th><th>Your store</th><th>CandleLux</th><th>The Soy Co</th><th>Opportunity</th></tr></thead>
+      <tbody>
+        <tr><td class="prompt-text">"what are the healthiest candles to burn indoors"</td><td class="volume-badge">3,400/wk</td><td class="appear-no">✗</td><td class="appear-yes">✓</td><td class="appear-no">✗</td><td class="opp-high">🔴 High — Nora can fix this</td></tr>
+        <tr><td class="prompt-text">"best soy candle gifts for her under £30"</td><td class="volume-badge">2,900/wk</td><td class="appear-no">✗</td><td class="appear-yes">✓</td><td class="appear-yes">✓</td><td class="opp-high">🔴 High — Kai + Mia working on this</td></tr>
+        <tr><td class="prompt-text">"are soy candles really non-toxic"</td><td class="volume-badge">2,100/wk</td><td class="appear-yes">✓</td><td class="appear-yes">✓</td><td class="appear-no">✗</td><td class="opp-win">✅ You appear — maintain</td></tr>
+        <tr><td class="prompt-text">"best soy candles for sensitive skin"</td><td class="volume-badge">2,100/wk</td><td class="appear-no">✗</td><td class="appear-no">✗</td><td class="appear-no">✗</td><td class="opp-raw">🟢 Raw opportunity — nobody answers this</td></tr>
+        <tr><td class="prompt-text">"how long should a soy candle burn"</td><td class="volume-badge">1,800/wk</td><td class="appear-yes">✓</td><td class="appear-yes">✓</td><td class="appear-yes">✓</td><td class="opp-win">✅ You appear — maintain</td></tr>
+        <tr><td class="prompt-text">"what candle brands are made in the UK"</td><td class="volume-badge">1,600/wk</td><td class="appear-no">✗</td><td class="appear-no">✗</td><td class="appear-yes">✓</td><td class="opp-high">🔴 High — you qualify, not appearing</td></tr>
+        <tr><td class="prompt-text">"soy vs paraffin candle health comparison"</td><td class="volume-badge">1,400/wk</td><td class="appear-yes">✓</td><td class="appear-no">✗</td><td class="appear-no">✗</td><td class="opp-win">✅ You appear — you're winning this one</td></tr>
+        <tr><td class="prompt-text">"non-toxic candles for pregnancy"</td><td class="volume-badge">1,200/wk</td><td class="appear-no">✗</td><td class="appear-no">✗</td><td class="appear-no">✗</td><td class="opp-raw">🟢 Raw opportunity — high intent</td></tr>
+        <tr><td class="prompt-text">"do soy candles cause allergies"</td><td class="volume-badge">820/wk</td><td class="appear-no">✗</td><td class="appear-yes">✓</td><td class="appear-no">✗</td><td class="opp-high">🔴 High — Mia can write this</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Your top 3 prompt gaps — actionable this week</h2></div>
+    <div class="gap-card">
+      <div class="gap-card-top"><div><div class="gap-prompt">"best soy candles for sensitive skin"</div><div class="gap-volume">2,100 asks/week · Nobody answers this prompt well</div></div><span class="alert-severity-badge badge-high" style="white-space:nowrap;">Gap #1</span></div>
+      <div class="gap-desc">Nobody answers this prompt well. CandleLux has a general "sensitive home" page but doesn't specifically address skin. You use hypoallergenic fragrance oils — this is literally your product.</div>
+      <div class="gap-action-label">What needs to happen</div>
+      <div class="gap-action-text">Mia writes a targeted post or landing page. Nora adds FAQPage schema. Estimated time to appear in AI answers: 3–4 weeks after publishing.</div>
+      <button class="btn btn-send">Send to Mia →</button>
+    </div>
+    <div class="gap-card">
+      <div class="gap-card-top"><div><div class="gap-prompt">"what candle brands are made in the UK"</div><div class="gap-volume">1,600 asks/week · The Soy Co appears, you don't</div></div><span class="alert-severity-badge badge-high" style="white-space:nowrap;">Gap #2</span></div>
+      <div class="gap-desc">You're UK-based and hand-pour in London. This should be an easy win. The Soy Co appears because they have a dedicated "About our UK manufacturing" page. You don't.</div>
+      <div class="gap-action-label">What needs to happen</div>
+      <div class="gap-action-text">Alex adds UK manufacturing info to your Organization schema. Sam adds a short "Made in London" section to your About page with location schema.</div>
+      <button class="btn btn-send">Send to Alex →</button>
+    </div>
+    <div class="gap-card">
+      <div class="gap-card-top"><div><div class="gap-prompt">"non-toxic candles for pregnancy"</div><div class="gap-volume">1,200 asks/week · High intent, nobody answers it</div></div><span class="alert-severity-badge badge-medium" style="white-space:nowrap;">Gap #3</span></div>
+      <div class="gap-desc">High-intent prompt, nobody answers it. Your ingredients qualify (phthalate-free, no synthetic dyes). The buyer intent is extremely high.</div>
+      <div class="gap-action-label">What needs to happen</div>
+      <div class="gap-action-text">Mia writes a safety-focused post targeting this prompt, citing your ingredient list and IFRA compliance.</div>
+      <button class="btn btn-send">Send to Mia →</button>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Test a prompt</h2><p>Type any prompt to see if your store would appear in an AI answer based on your current content and schema.</p></div>
+    <div class="prompt-test-box">
+      <textarea class="prompt-test-input" placeholder="e.g. what are the best non-toxic candles for a nursery?"></textarea>
+      <button class="btn btn-green">Test this prompt</button>
+      <div class="prompt-test-note">Prompt Lab checks your current content, schema, and structured data against what AI engines need to cite your store. Results in ~30 seconds.</div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-header"><h2>Your prompt presence — 4 weeks</h2></div>
+    <table class="tracking-table">
+      <thead><tr><th>Week</th><th>Prompts appeared in</th><th>Change</th><th>What drove it</th></tr></thead>
+      <tbody>
+        <tr><td>Week of Mar 2</td><td>12 of 247</td><td style="color:#9ca3af;">Baseline</td><td style="font-size:12px;color:#6b7280;">Baseline established</td></tr>
+        <tr><td>Week of Mar 9</td><td>14 of 247</td><td class="tracking-delta">+2</td><td style="font-size:12px;color:#6b7280;">After publishing soy vs paraffin post</td></tr>
+        <tr><td>Week of Mar 16</td><td>15 of 247</td><td class="tracking-delta">+1</td><td style="font-size:12px;color:#6b7280;">After Organization schema fix</td></tr>
+        <tr><td>Week of Mar 23</td><td>18 of 247</td><td class="tracking-delta">+3</td><td style="font-size:12px;color:#6b7280;">After Nora's FAQ schema was applied</td></tr>
+      </tbody>
+    </table>
+    <div class="trend-note" style="margin-top:10px;">Each Nora/Mia fix adds 1–3 new prompt appearances within 2–4 weeks. At current pace: 30+ prompts by end of April.</div>
+  </div>
+
+  <div class="section"><div class="cta-row"><button class="btn btn-green">Send top 3 gaps to my team →</button><button class="btn btn-secondary">Export full prompt list</button></div></div>
+</div>
+<!-- /page-promptlab -->
+
+
+</main>
+</div>
+</div>
+
+<script>
+  const pages = ['dashboard','kai','nora','alex','mia','sam','vera','promptlab'];
+
+  function showPage(name) {
+    pages.forEach(p => {
+      const el = document.getElementById('page-' + p);
+      if (el) el.classList.remove('active');
+    });
+    const target = document.getElementById('page-' + name);
+    if (target) target.classList.add('active');
+
+    // Update sidebar active states
+    document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.agent-sidebar-link').forEach(el => el.style.background = '');
+
+    if (name === 'dashboard') {
+      const overviewLink = document.querySelector('.sidebar-link');
+      if (overviewLink) overviewLink.classList.add('active');
+    }
+
+    // Highlight active agent in sidebar
+    const agentLinks = document.querySelectorAll('.agent-sidebar-link');
+    const nameMap = { vera: 'vera', promptlab: 'prompt lab', productai: 'product ai writer' };
+    agentLinks.forEach(link => {
+      const agentName = link.querySelector('.agent-name');
+      if (!agentName) return;
+      const txt = agentName.textContent.toLowerCase();
+      const match = nameMap[name] || name;
+      if (txt === match || txt === name) {
+        link.style.background = '#f0fdf4';
+      }
+    });
+
+    // Scroll to top
+    const main = document.querySelector('.main-content');
+    if (main) main.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+
+  // Init
+  showPage('dashboard');
+</script>
+
+</body>
+</html>
